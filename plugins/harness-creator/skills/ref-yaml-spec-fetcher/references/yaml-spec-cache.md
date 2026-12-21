@@ -1,6 +1,6 @@
 # YAML Spec Cache
 
-last_fetched: 2026-12-14T13:03:54Z
+last_fetched: 2026-12-21T04:39:13Z
 fetcher: scripts/build-yaml-spec-cache.py
 
 ## Source (skills): https://docs.claude.com/en/docs/claude-code/skills
@@ -506,11 +506,11 @@ in TypeScript or
 add_dirs
 in Python load the same way, because the SDK passes them as
 --add-dir
-. The
+. If you list a directory under
 permissions.additionalDirectories
-setting in
-settings.json
-grants file access only and loads none of these.
+instead, see
+how to load its skills
+.
 Claude Code watches
 .claude/skills/
 in a directory you pass with
@@ -589,7 +589,7 @@ still runs the bundled skill. To confirm yours loaded in a local terminal sessio
 , which omits bundled skills
 Any of those locations and a
 built-in command
-In a local terminal session, your skill replaces the built-in command, but not its aliases. A project
+In a local terminal session, your skill can replace the built-in command, but not its aliases. A project
 usage
 skill replaces
 /usage
@@ -632,9 +632,9 @@ prefixed name
 A plugin skill and a skill at any of the locations above
 Both load, because plugin skills are namespaced as
 /plugin-name:skill-name
-Any of the above and the short name of a skill
+Any of the above and a skill
 synced from your claude.ai account
-The other skill or command. The synced skill is then listed and runs only under its full name. See
+See
 When a synced skill name matches another command
 Use skills in Cowork and cloud sessions
 Cowork
@@ -680,24 +680,20 @@ Claude Code downloads a synced skill from your account rather than reading a fil
 skills locations
 .
 Where synced skills load
-In a Cowork or cloud session, Claude Code loads the skills enabled for your claude.ai account, and
+How you get the skills enabled for your claude.ai account depends on the session:
+Cowork and cloud sessions
+: Claude Code loads the skills, and
 Skills in Cowork and cloud sessions
 says how to choose which skills those sessions get.
-In your terminal, Claude Code syncs those skills in sessions where you sign in with your claude.ai account. When the session starts, Claude Code downloads your account’s skills into
-~/.claude/skills/synced/
-in the background, then checks claude.ai for changes while the session runs. When a check finds that a skill was added, edited, or turned off on claude.ai, Claude Code adds, updates, or removes it in the running session without a restart. Syncing in terminal sessions requires Claude Code v2.1.273 or later.
-The checks run less often while the session is idle:
-While you or Claude work in the session
-: a check runs about every 10 minutes.
-While the session is idle
-: a check runs about every 40 minutes. When you type in the session again, Claude Code checks within a few minutes if the last check was more than 10 minutes ago.
+Terminal sessions
+: Claude Code syncs the skills in sessions where you sign in with your claude.ai account. When the session starts, Claude Code downloads your account’s skills in the background. Syncing in terminal sessions requires Claude Code v2.1.273 or later.
 A short
 non-interactive
-run can finish before a newly added skill downloads, in which case a later session downloads it. To make a non-interactive run download your skills and wait for the list before it answers the prompt, set
+run can finish before a newly added skill downloads, in which case a later session downloads it. On a machine that hasn’t synced your skills before, set
 CLAUDE_CODE_SYNC_SKILLS
 to
 1
-.
+to make the run wait for the skill list before it answers the prompt.
 To sync skills without
 CLAUDE_CODE_SYNC_SKILLS
 , a terminal session needs both of these:
@@ -772,54 +768,31 @@ managed settings
 .
 To stop syncing for everyone, an organization can turn off the
 Plugins and skills
-setting on claude.ai. The downloaded skills then stop loading and move to
-~/.claude/skills/.trash/
-, where you can recover the files until Claude Code
-deletes them
-.
+setting on claude.ai. The downloaded skills then stop loading and move to a
+.trash/
+folder
+, where you can recover the files until Claude Code deletes them.
 When a synced skill name matches another command
-You can invoke a synced skill by its short name,
-/<name>
-, or by its full name,
-/anthropic-skills:<name>
-. When another command uses the short name,
-/<name>
-runs the other command, and the synced skill runs only as
-/anthropic-skills:<name>
-. With a local
-deploy
-skill and a synced
-deploy
-,
-/deploy
-runs the local skill and
-/anthropic-skills:deploy
-runs the synced one. Before v2.1.269, a synced skill had only its short name.
-In the
+To run a skill synced from claude.ai that has the same name as another command, type
 /
-menu,
+followed by the skill’s full name, such as
+/anthropic-skills:pdf
+for Anthropic’s
+pdf
+skill. To find the full name, open
 /skills
-, and
-/context
-, a synced skill appears under its short name, or under its full name while another command uses the short name. Run
-/skills
-in your session. A note under the list explains each synced skill that lost its short name. If one of your personal skills or command files in
-~/.claude/
-uses the name, the note also says what to rename or delete to free it.
-From v2.1.269 through v2.1.280, these lists showed every synced skill under its full name, and
-/skills
-had no such note; both changed in v2.1.281.
-The command that uses the short name can be any of these:
+in your terminal and look at the skill’s row labeled
+claude.ai sync
+.
+Typing the shared name,
+/<name>
+, runs the other command when that command is, for example:
 A built-in command or a
 bundled skill
-, including one that’s unavailable in your session, for example after you turn bundled skills off
 A skill at any
 local level
 or a file in
 .claude/commands/
-A plugin skill
-An
-MCP prompt
 Claude Code labels synced skills so you can tell where they came from. The
 /skills
 menu and
@@ -829,16 +802,9 @@ claude.ai sync
 , and the
 /
 command menu marks them as coming from claude.ai.
-When it compares names, Claude Code ignores case, spacing, and invisible characters, and treats compatibility forms such as fullwidth letters and dash variants as their plain equivalents. For example, a synced skill named
-Commit
-and a local skill named
-commit
-count as the same name, so
-/commit
-keeps running your local skill.
 A name that differs only by a look-alike letter from another alphabet counts as a different name, and the
 claude.ai sync
-label is how you tell the two apart. These checks and labels require Claude Code v2.1.228 or later.
+label is how you tell the two apart.
 Names reserved for synced skills
 Claude Code reserves the name
 anthropic-skills
@@ -895,17 +861,19 @@ ${CLAUDE_SESSION_ID}
 placeholders can also reach Claude as literal text.
 Skills from MCP servers
 MCP servers can provide skills
-. Using them requires Claude Code v2.1.331 or later. Claude reads a skill’s supporting files from the server as
+. Using them requires Claude Code v2.1.331 or later. Skills from
+claude.ai connectors
+require v2.1.347 or later. Claude reads a skill’s supporting files from the server as
 MCP resources
 . For prompts and rules, see
 Approvals for MCP skills
 .
-Skill features that don’t apply
+Features Claude Code ignores in MCP skills
 Because the server supplies the content, you can’t use these features of
 local skills
 in an MCP skill:
 Frontmatter fields
-: Claude Code ignores
+:
 allowed-tools
 ,
 disallowed-tools
@@ -929,14 +897,12 @@ paths
 metadata
 !
 commands
-: they don’t run
 @
-references
-: the files aren’t attached
+file references
 ${CLAUDE_PROJECT_DIR}
 and
 ${CLAUDE_SESSION_ID}
-: they aren’t substituted
+substitution
 Edit a skill during a session
 Claude Code watches skill directories for file changes, except in
 bare mode
@@ -1004,11 +970,9 @@ or when you restart.
 Skill synced from claude.ai
 : turn the skill off for your claude.ai account, in the same place you
 enabled it
-. Claude Code removes it from
-~/.claude/skills/synced/
-the next time it
-syncs your skills
-. If you delete the directory by hand instead, the next sync downloads it again while the skill stays enabled on claude.ai.
+. In your terminal, restart Claude Code and run
+/skills
+to check that the skill is gone. If the skill is still listed, wait 10 minutes and restart again. If you delete the skill’s files manually instead, the next sync downloads them again while the skill stays enabled on claude.ai.
 Bundled skill
 : set
 disableBundledSkills
@@ -1216,11 +1180,13 @@ Pre-approve tools for a skill
 .
 disallowed-tools
 No
-Tools removed from Claude’s available pool while this skill is active, such as the
+Tools whose calls Claude Code denies while this skill is active, such as the
 AskUserQuestion
-tool for a background loop. Accepts a space- or comma-separated string, or a YAML list. In the main conversation, the restriction applies during the
+tool for a background loop. Accepts a space- or comma-separated string, or a YAML list. Without
+context: fork
+, the restriction applies to calls Claude makes after you or Claude invoke the skill, for the rest of that
 turn
-in which you or Claude invoke the skill. Like deny rules, the field can’t remove the
+. Like deny rules, the field can’t block the
 EndConversation
 tool while any other tool remains.
 model
@@ -1485,15 +1451,13 @@ name: review
 a single skill at the plugin root
 Skill
 synced from claude.ai
-The skill’s name on your claude.ai account, prefixed with
-anthropic-skills:
+The skill’s name on your claude.ai account
 Account skill
 deploy
 →
-/anthropic-skills:deploy
-, or
 /deploy
-while no other command uses that name
+while
+no other command uses that name
 In a plugin skill, the frontmatter
 name
 replaces the directory name in the last segment of the command, so
@@ -1626,11 +1590,7 @@ The directory containing the skill’s
 SKILL.md
 file. For plugin skills, this is the skill’s subdirectory within the plugin, not the plugin root. Use this in bash injection commands to reference scripts or files bundled with the skill, regardless of the current working directory.
 ${CLAUDE_PROJECT_DIR}
-The project root directory. This is the same path
-hooks
-and MCP servers receive as
-CLAUDE_PROJECT_DIR
-. Use this to reference project-local scripts or files, such as
+Usually the directory the session started in. Use this to reference project-local scripts or files, such as
 ${CLAUDE_PROJECT_DIR}/.claude/hooks/helper.sh
 , independent of where the skill is installed.
 ${CLAUDE_PLUGIN_ROOT}
@@ -1670,7 +1630,73 @@ If you install this skill at
 ${CLAUDE_SKILL_DIR}
 expand to that directory. The
 allowed-tools
-rule then matches the exact command the skill 
+rule then matches the exact command the skill body tells Claude to run.
+Indexed arguments use shell-style quoting, so wrap multi-word values in quotes to pass them as a single argument. For example,
+/my-skill "hello world" second
+makes
+$0
+expand to
+hello world
+and
+$1
+to
+second
+. The
+$ARGUMENTS
+placeholder always expands to the full argument string as typed.
+An indexed placeholder with no corresponding argument, such as
+$2
+when only one argument was passed, stays in the content unchanged. A named placeholder from the
+arguments
+frontmatter with no matching argument expands to an empty string.
+If you pass an argument value that itself contains text such as
+$1
+or
+$ARGUMENTS
+, Claude Code inserts it as literal text and doesn’t expand it. For example, if a skill’s body contains
+Summarize $0
+and you run
+/summarize "$ARGUMENTS from yesterday"
+, Claude receives
+Summarize $ARGUMENTS from yesterday
+. Claude Code still replaces
+${CLAUDE_*}
+variables such as
+${CLAUDE_SKILL_DIR}
+after it inserts the arguments.
+To include a literal
+$
+before a digit,
+ARGUMENTS
+, or a declared argument name, such as
+$1.00
+in prose, escape it with a backslash:
+\$1.00
+. A backslash before any other
+$
+is left unchanged. Only a single backslash directly before the token escapes it. A doubled backslash such as
+\\$1
+leaves both backslashes in place, and
+$1
+still expands to the argument value. The backslash escape covers only these argument placeholders. A backslash doesn’t prevent substitution of a
+${CLAUDE_*}
+variable where the variable applies.
+Example using substitutions:
+---
+name
+:
+session-logger
+description
+:
+Log activity for this session
+---
+Log the following to logs/${CLAUDE_SESSION_ID}.log
+:
+$ARGUMENTS
+Add supporting files
+Skills can include multiple files in their directory. This keeps
+SKILL.md
+focused on the essentials while letting Claude access detailed reference materia
 
 ## Source (settings): https://docs.claude.com/en/docs/claude-code/settings
 
@@ -1890,9 +1916,13 @@ Paths in the file don’t anchor at the repository root
 or a relative sandbox path
 anchors at the session’s primary working directory
 instead.
-Before v2.1.211, Claude Code kept the file in the starting directory. It still reads a file an earlier version left there alongside the root file; where both set the same key, the root’s value applies, and permission rules from both files apply. The Agent SDK’s
+Before v2.1.211, Claude Code kept the file in the starting directory. It still reads a file an earlier version left there alongside the root file. If both files set the same single-value key, such as
+model
+, the root file’s value applies. Permission rules from both files combine unless
+managed settings
+restrict them. The Agent SDK’s
 resolveSettings()
-helper always reads the file from the starting directory.
+helper reads the file from the starting directory.
 Claude Code reads the shared
 .claude/settings.json
 from the session’s
@@ -2681,7 +2711,7 @@ Debug your configuration
 Claude directory reference
 : every file Claude Code reads, including subagents, MCP servers, plugins, and
 CLAUDE.md
-{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","href":"fr/overview"},{"language":"de","href":"de/overview"},{"language":"it","href":"it/overview"},{"language":"jp","href":"ja/overview"},{"language":"es","href":"es/overview"},{"language":"ko","href":"ko/overview"},{"language":"zh-CN","href":"zh-CN/overview"},{"language":"zh-TW","href":"zh-TW/overview"},{"language":"ru","href":"ru/overview"},{"language":"id","href":"id/overview"},{"language":"pt-BR","href":"pt/overview"}]}},"deployment":{"deploymentMetadataValue":{"subdomain":"claude-code","hasAudioNarration":false,"actualSubdomain":"claude-code","customDomains":["code.claude.com"],"gitSource":{"type":"github","owner":"anthropics","repo":"claude-code-docs","deployBranch":"main","contentDirectory":"","isPrivate":true,"mountPath":"","label":"","_id":"6b10c2a09ffae5051c405973"},"feedback":{"thumbs":true,"agentFeedback":false},"entitlements":{"AI_CHAT":{"status":"ENABLED"},"REMOVE_BRANDING":{"status":"ENABLED"},"CONTEXTUAL_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"CODE_SNIPPET_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"WEB_MCP":{"status":"ENABLED"},"NARRATION":{"status":"ENABLED"}},"buildId":"6b1ccf1f983cb9d2772f5ca6","clientVersion":"0.0.4540","searchFilterCounts":[{"language":"de","tag":"Erste Schritte","count":68},{"language":"es","tag":"Primeros pasos","count":68},{"language":"fr","tag":"Premiers pas","count":68},{"language":"id","tag":"Memulai","count":68},{"language":"it","tag":"Per iniziare","count":68},{"language":"jp","tag":"はじめに","count":68},{"language":"ko","tag":"시작하기","count":68},{"language":"pt-BR","tag":"Primeiros passos","count":68},{"language":"ru","tag":"Начало работы","count":68},{"language":"zh-TW","tag":"快速入門","count":68},{"language":"en","tag":"Getting started","count":67},{"language":"zh-CN","tag":"快速入门","count":65},{"language":"en","tag":"Agent SDK","count":60},{"language":"en","tag":"Overview","count":59},{"language":"en","tag":"Plugins","count":56},{"language":"en","tag":"Setup and access","count":41},{"language":"de","tag":"Administration","count":38},{"language":"en","tag":"Administration","count":38},{"language":"es","tag":"Administración","count":38},{"language":"fr","tag":"Administration","count":38},{"language":"id","tag":"Administrasi","count":38},{"language":"it","tag":"Amministrazione","count":38},{"language":"jp","tag":"管理","count":38},{"language":"ko","tag":"관리","count":38},{"language":"pt-BR","tag":"Administração","count":38},{"language":"ru","tag":"Администрирование","count":38},{"language":"zh-CN","tag":"管理","count":38},{"language":"zh-TW","tag":"管理","count":38},{"language":"de","tag":"Agent SDK","count":36},{"language":"es","tag":"Agent SDK","count":36},{"language":"id","tag":"Agent SDK","count":36},{"language":"it","tag":"Agent SDK","count":36},{"language":"jp","tag":"Agent SDK","count":36},{"language":"pt-BR","tag":"Agent SDK","count":36},{"language":"ru","tag":"Agent SDK","count":36},{"language":"zh-CN","tag":"Agent SDK","count":36},{"language":"zh-TW","tag":"Agent SDK","count":36},{"language":"es","tag":"Configuración","count":33},{"language":"jp","tag":"設定","count":33},{"language":"zh-TW","tag":"設定","count":33},{"language":"de","tag":"Plugins","count":32},{"language":"es","tag":"Plugins","count":32},{"language":"fr","tag":"SDK Agent","count":32},{"language":"fr","tag":"Plugins","count":32},{"language":"id","tag":"Plugin","count":32},{"language":"it","tag":"Plugin","count":32},{"language":"jp","tag":"プラグイン","count":32},{"language":"ko","tag":"Agent SDK","count":32},{"language":"ko","tag":"플러그인","count":32},{"language":"pt-BR","tag":"Plugins","count":32},{"language":"ru","tag":"Плагины","count":32},{"language":"zh-CN","tag":"插件","count":32},{"language":"zh-TW","tag":"外掛","count":32},{"language":"de","tag":"Konfiguration","count":30},{"language":"de","tag":"Code-Review und Pull Requests","count":30},{"language":"en","tag":"Configuration","count":30},{"language":"es","tag":"Revisión de código y pull requests","count":30},{"language":"fr","tag":"Configuration","count":30},{"language":"fr","tag":"Revue de code et pull requests","count":30},{"language":"id","tag":"Konfigurasi","count":30},{"language":"id","tag":"Code review dan pull request","count":30},{"language":"it","tag":"Configurazione","count":30},{"language":"it","tag":"Code review e pull request","count":30},{"language":"jp","tag":"コードレビューとプルリクエスト","count":30},{"language":"ko","tag":"구성","count":30},{"language":"ko","tag":"코드 리뷰 및 풀 리퀘스트","count":30},{"language":"pt-BR","tag":"Configuração","count":30},{"language":"pt-BR","tag":"Revisão de código e pull requests","count":30},{"language":"ru","tag":"Конфигурация","count":30},{"language":"ru","tag":"Код-ревью и pull request","count":30},{"language":"zh-CN","tag":"配置","count":30},{"language":"zh-CN","tag":"代码审查与 Pull Request","count":30},{"language":"zh-TW","tag":"程式碼審查與 pull request","count":30},{"language":"en","tag":"Settings","count":29},{"language":"en","tag":"Code review and pull requests","count":29},{"language":"en","tag":"Reference","count":28},{"language":"de","tag":"Mit Claude Code entwickeln","count":22},{"language":"de","tag":"Plattformen und Integrationen","count":22},{"language":"es","tag":"Crea con Claude Code","count":22},{"language":"es","tag":"Plataformas e integraciones","count":22},{"language":"fr","tag":"Développer avec Claude Code","count":22},{"language":"fr","tag":"Plateformes et intégrations","count":22},{"language":"id","tag":"Membangun dengan Claude Code","count":22},{"language":"id","tag":"Platform dan integrasi","count":22},{"language":"it","tag":"Crea con Claude Code","count":22},{"language":"it","tag":"Piattaforme e integrazioni","count":22},{"language":"jp","tag":"Claude Code で構築","count":22},{"language":"jp","tag":"プラットフォームと連携","count":22},{"language":"ko","tag":"Claude Code로 만들기","count":22},{"language":"ko","tag":"플랫폼 및 통합","count":22},{"language":"pt-BR","tag":"Desenvolva com Claude Code","count":22},{"language":"pt-BR","tag":"Plataformas e integrações","count":22},{"language":"ru","tag":"Разработка с Claude Code","count":22},{"language":"ru","tag":"Платформы и интеграции","count":22},{"language":"zh-CN","tag":"使用 Claude Code 构建","count":22},{"language":"zh-CN","tag":"平台与集成","count":22},{"language":"zh-TW","tag":"使用 Claude Code 打造","count":22},{"language":"zh-TW","tag":"平台與整合","count":22},{"language":"de","tag":"Referenz","count":20},{"language":"es","tag":"Referencia","count":20},{"language":"fr","tag":"Référence","count":20},{"language":"id","tag":"Referensi","count":20},{"language":"it","tag":"Riferimento","count":20},{"language":"jp","tag":"リファレンス","count":20},{"language":"ko","tag":"레퍼런스","count":20},{"language":"pt-BR","tag":"Referência","count":20},{"language":"ru","tag":"Справочник","count":20},{"language":"zh-CN","tag":"参考","count":20},{"language":"de","tag":"Bereitstellung","count":12},{"language":"es","tag":"Despliegue","count":12},{"language":"fr","tag":"Déploiement","count":12},{"language":"id","tag":"Deployment","count":12},{"language":"it","tag":"Distribuzione","count":12},{"language":"jp","tag":"デプロイ","count":12},{"language":"ko","tag":"배포","count":12},{"language":"pt-BR","tag":"Implantação","count":12},{"language":"ru","tag":"Развёртывание","count":12},{"language":"zh-CN","tag":"部署","count":12},{"language":"zh-TW","tag":"部署","count":12},{"language":"zh-TW","tag":"參考","count":11}]},"assistantConfig":{"enableAskAiButton":false,"enableStarterQuestions":false,"enableAskAiSearchBar":true},"basePath":"/docs","hasChatPermissions":true,"hasWebMcpPermissions":true,"toggles":[{"name":"kill-isr","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"assistant-bash","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"chat-bucketing-batched","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-mintlify-slack","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-integrations-settings","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-pr-grouping","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"custom-prefix","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"analytics-v7","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"user-flows-analytics","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"no-publish-flow","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving-live","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"stripTemperatureMiddleware","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"support-platform-pylon-zendesk","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"instant-rollback","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications-server","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-fable","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"fixed-ai-action-pricing","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automation-resolve-merge-conflict","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"scoped-publishing","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"mintql","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"page-level-analytics","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"editor-version-history-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"billing-page-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"full-page-search","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"workspace-projects","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"fork-pr-previews","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"revalidation-jwt","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"hobby-abuse-scan","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"dashboard-inbox","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"turbopuffer-dual-write","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"approve-review-flow","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":t
+{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Entreprise","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Carrières","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Recherche","href":"https://www.anthropic.com/research"},{"label":"Actualités","href":"https://www.anthropic.com/news"},{"label":"Centre de confiance","href":"https://trust.anthropic.com/"},{"label":"Transparence","href":"https://www.anthropic.com/transparency"}]},{"header":"Aide et sécurité","items":[{"label":"Disponibilité","href":"https://www.anthropic.com/supported-countries"},{"label":"État du service","href":"https://status.anthropic.com/"},{"label":"Centre d'assistance","href":"https://support.claude.com/"}]},{"header":"Apprendre","items":[{"label":"Formations","href":"https://academy.claude.com/"},{"label":"Connecteurs MCP","href":"https://claude.com/partners/mcp"},{"label":"Témoignages clients","href":"https://www.claude.com/customers"},{"label":"Blog d'ingénierie","href":"https://www.anthropic.com/engineering"},{"label":"Événements","href":"https://www.anthropic.com/events"},{"label":"Propulsé par Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partenaires de services","href":"https://claude.com/partners/services"},{"label":"Programme pour les startups","href":"https://claude.com/programs/startups"}]},{"header":"Conditions et politiques","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de confidentialité","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de divulgation responsable","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Politique d'utilisation","href":"https://www.anthropic.com/legal/aup"},{"label":"Conditions commerciales","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Conditions grand public","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Ouvrir Claude Code","href":"https://claude.ai/code"}},"href":"fr/overview"},{"language":"de","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Unternehmen","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Jobs","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Forschung","href":"https://www.anthropic.com/research"},{"label":"Aktuelles","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparenz","href":"https://www.anthropic.com/transparency"}]},{"header":"Hilfe \u0026 Sicherheit","items":[{"label":"Verfügbarkeit","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Kundenservice","href":"https://support.claude.com/"}]},{"header":"Lernen","items":[{"label":"Kurse","href":"https://academy.claude.com/"},{"label":"MCP-Konnektoren","href":"https://claude.com/partners/mcp"},{"label":"Kundenberichte","href":"https://www.claude.com/customers"},{"label":"Engineering-Blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Servicepartner","href":"https://claude.com/partners/services"},{"label":"Startup-Programm","href":"https://claude.com/programs/startups"}]},{"header":"Bedingungen \u0026 Richtlinien","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Datenschutzrichtlinie","href":"https://www.anthropic.com/legal/privacy"},{"label":"Richtlinie zur verantwortungsvollen Offenlegung","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Nutzungsrichtlinie","href":"https://www.anthropic.com/legal/aup"},{"label":"AGB: Gewerblich","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"AGB: Verbraucher","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code öffnen","href":"https://claude.ai/code"}},"href":"de/overview"},{"language":"it","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Azienda","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Lavora con noi","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Ricerca","href":"https://www.anthropic.com/research"},{"label":"Notizie","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Trasparenza","href":"https://www.anthropic.com/transparency"}]},{"header":"Assistenza e sicurezza","items":[{"label":"Disponibilità","href":"https://www.anthropic.com/supported-countries"},{"label":"Stato del servizio","href":"https://status.anthropic.com/"},{"label":"Centro assistenza","href":"https://support.claude.com/"}]},{"header":"Formazione","items":[{"label":"Corsi","href":"https://academy.claude.com/"},{"label":"Connettori MCP","href":"https://claude.com/partners/mcp"},{"label":"Storie dei clienti","href":"https://www.claude.com/customers"},{"label":"Blog di ingegneria","href":"https://www.anthropic.com/engineering"},{"label":"Eventi","href":"https://www.anthropic.com/events"},{"label":"Basato su Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partner di servizio","href":"https://claude.com/partners/services"},{"label":"Programma per startup","href":"https://claude.com/programs/startups"}]},{"header":"Termini e politiche","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Informativa sulla privacy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politica di divulgazione responsabile","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Norme d'uso","href":"https://www.anthropic.com/legal/aup"},{"label":"Termini commerciali","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Termini per i consumatori","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Apri Claude Code","href":"https://claude.ai/code"}},"href":"it/overview"},{"language":"jp","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"企業","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"採用情報","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"研究","href":"https://www.anthropic.com/research"},{"label":"ニュース","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"透明性","href":"https://www.anthropic.com/transparency"}]},{"header":"ヘルプとセキュリティ","items":[{"label":"サポート対象国・地域","href":"https://www.anthropic.com/supported-countries"},{"label":"稼働状況","href":"https://status.anthropic.com/"},{"label":"サポートセンター","href":"https://support.claude.com/"}]},{"header":"学ぶ","items":[{"label":"コース","href":"https://academy.claude.com/"},{"label":"MCP コネクタ","href":"https://claude.com/partners/mcp"},{"label":"顧客事例","href":"https://www.claude.com/customers"},{"label":"エンジニアリングブログ","href":"https://www.anthropic.com/engineering"},{"label":"イベント","href":"https://www.anthropic.com/events"},{"label":"Claude を活用","href":"https://claude.com/partners/powered-by-claude"},{"label":"サービスパートナー","href":"https://claude.com/partners/services"},{"label":"スタートアップ向けプログラム","href":"https://claude.com/programs/startups"}]},{"header":"規約とポリシー","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"プライバシーポリシー","href":"https://www.anthropic.com/legal/privacy"},{"label":"責任ある開示ポリシー","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"利用ポリシー","href":"https://www.anthropic.com/legal/aup"},{"label":"利用規約：商用","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"利用規約：消費者","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code を開く","href":"https://claude.ai/code"}},"href":"ja/overview"},{"language":"es","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Empresa","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Trabaja con nosotros","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Investigación","href":"https://www.anthropic.com/research"},{"label":"Noticias","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparencia","href":"https://www.anthropic.com/transparency"}]},{"header":"Ayuda y seguridad","items":[{"label":"Disponibilidad","href":"https://www.anthropic.com/supported-countries"},{"label":"Estado","href":"https://status.anthropic.com/"},{"label":"Centro de soporte","href":"https://support.claude.com/"}]},{"header":"Aprender","items":[{"label":"Cursos","href":"https://academy.claude.com/"},{"label":"Conectores MCP","href":"https://claude.com/partners/mcp"},{"label":"Historias de clientes","href":"https://www.claude.com/customers"},{"label":"Blog de ingeniería","href":"https://www.anthropic.com/engineering"},{"label":"Eventos","href":"https://www.anthropic.com/events"},{"label":"Impulsado por Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Socios de servicio","href":"https://claude.com/partners/services"},{"label":"Programa para startups","href":"https://claude.com/programs/startups"}]},{"header":"Términos y políticas","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Política de privacidad","href":"https://www.anthropic.com/legal/privacy"},{"label":"Política de divulgación responsable","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Política de uso","href":"https://www.anthropic.com/legal/aup"},{"label":"Términos comerciales","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Términos para consumidores","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Abrir Claude Code","href":"https://claude.ai/code"}},"href":"es/overview"},{"language":"ko","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"회사","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"채용","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"연구","href":"https://www.anthropic.com/research"},{"label":"뉴스","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"투명성","href":"https://www.anthropic.com/transparency"}]},{"header":"고객 지원 및 보안","items
 
 ## Source (subagents): https://docs.claude.com/en/docs/claude-code/sub-agents
 
@@ -2720,8 +2750,8 @@ with focused system prompts for specific domains
 Control costs
 by routing tasks to faster, lower-cost models like Haiku
 Claude uses each subagent’s description to decide when to delegate tasks. When you create a subagent, write a clear description so Claude knows when to use it.
-Those descriptions take up context, so keep them short. When the combined descriptions of your subagents, except the built-in ones, exceed 15,000 tokens, Claude Code shows a
-warning at startup with the total token count
+Those descriptions take up context, so keep them short. When the combined descriptions of your subagents other than the built-in ones exceed 15,000 tokens, Claude Code shows a
+warning
 . Trim the
 description
 fields of your subagents, and move detail into each subagent’s system prompt, which only loads when that subagent runs.
@@ -2764,7 +2794,9 @@ overrides the built-in and keeps its own
 model
 field, so define one with
 model: haiku
-to run exploration on a lower-cost model. To force one model onto every subagent, Explore included, see
+to run exploration on a lower-cost model. On a self-hosted runner with
+--trust-workspace false
+, Claude Code v2.1.349 and later ignore a project subagent that has a built-in name. To force one model onto every subagent, Explore included, see
 Run every subagent on one model
 .
 Claude delegates to Explore when it needs to search or understand a codebase without making changes. This keeps exploration results out of your main conversation context.
@@ -3531,7 +3563,7 @@ A
 plugin subagent
 whose frontmatter has no
 name
-or doesn’t parse still loads, under its filename.
+or doesn’t parse can still load, under its filename.
 Check an
 agents
 directory before a session
@@ -3776,6 +3808,7 @@ depth limit
 fork
 the tool stays listed but returns an error instead of spawning
 AskUserQuestion
+CodeHost
 EndConversation
 , which can end only the main conversation; see
 EndConversation tool behavior
@@ -4098,7 +4131,7 @@ trust rule for the agent file’s folder
 , a remote (HTTP or SSE) server you’ve used before can show the
 cached
 status
-instead; Claude Code connects it when Claude first calls one of its tools.
+instead.
 Each entry in the list is either an inline server definition or a string referencing an MCP server already configured in your session:
 ---
 name
@@ -4537,9 +4570,7 @@ Subagents can define
 hooks
 that run during the subagent’s lifecycle. There are two ways to configure hooks:
 In the subagent’s frontmatter
-: define hooks that run only while that subagent is active
-In
-settings.js
+: define hooks that run o
 
 ## Source (hooks): https://docs.claude.com/en/docs/claude-code/hooks
 
@@ -5474,15 +5505,11 @@ WorktreeRemove
 MessageDisplay
 no matcher support
 always fires on every occurrence
-Matching
+To run a
 StopFailure
-on
+hook when cloud credentials fail to load, match the error type
 cloud_credential_error
-requires Claude Code v2.1.267 or later, the first version that reports credential-load failures under that value rather than
-server_error
-or
-unknown
-.
+. That error type requires Claude Code v2.1.267 or later, or v2.1.317 or later for Azure credentials.
 For most events, Claude Code evaluates the matcher against a field from the
 JSON input
 it sends to your hook on stdin. On tool events, that field is
@@ -6057,17 +6084,15 @@ ${CLAUDE_PLUGIN_ROOT}
 \"
 /scripts/format.js --fix"
 }
-Both forms support the same
+Exec form and shell form support the same
 path placeholders
-, and both export them as the environment variables
+. In either form, your script can read the
 CLAUDE_PROJECT_DIR
-,
+environment variable. A plugin’s hook scripts can also read the
 CLAUDE_PLUGIN_ROOT
-, and
+and
 CLAUDE_PLUGIN_DATA
-on the spawned process, so a script can read
-process.env.CLAUDE_PLUGIN_ROOT
-regardless of how it was launched.
+variables.
 Plugin hooks additionally substitute
 ${user_config.*}
 values, in exec form only: the value is substituted into
@@ -6798,26 +6823,6 @@ from_model
 and
 to_model
 instead, so use a PostModelSwitch hook to follow the model as it changes during a session.
-There is no
-$CLAUDE_MODEL
-environment variable. The hook can read
-$ANTHROPIC_MODEL
-if you set it in your shell, but that value doesn’t change when you switch models with
-/model
-during a session.
-A hook process inherits the parent environment, apart from the
-OTEL_*
-exporter variables that Claude Code
-removes from every subprocess it spawns
-and, when
-CLAUDE_CODE_SUBPROCESS_ENV_SCRUB
-is set to
-1
-, the variables it strips. In a session that
-gets the HIPAA configuration
-, Claude Code also
-removes Anthropic credentials
-from the hook’s environment.
 For example, a
 PreToolUse
 hook for a Bash command receives this on stdin:
@@ -6885,6 +6890,25 @@ tool_use_id
 fields are event-specific. Each
 hook event
 section documents the additional fields for that event.
+Environment variables a hook inherits
+A hook process inherits the parent environment. Claude Code removes variables from it, including these:
+The
+OTEL_*
+exporter variables
+CLAUDE_CODE_OAUTH_TOKEN
+, which hooks from some official Anthropic plugins can get as
+ANTHROPIC_AUTH_TOKEN
+For most hooks, the
+variables that the environment scrub removes
+when you set
+CLAUDE_CODE_SUBPROCESS_ENV_SCRUB
+to
+1
+In a session that
+gets the HIPAA configuration
+, Claude Code also
+removes Anthropic credentials
+from the hook’s environment.
 Exit code output
 When your hook’s run finishes, Claude Code uses its exit code to decide whether to continue with the action that triggered it, such as a tool call or a prompt:
 Success
@@ -6900,7 +6924,11 @@ events that can block
 Non-blocking error
 : your hook exits with any other code, or fails in some other way, such as failing to start or printing invalid JSON. The action proceeds unless the hook is one
 whose failure blocks the action
-, such a
+, such as a hook with its
+onFailure
+field set to
+"block"
+. W
 
 ## Source (permissions): https://docs.claude.com/en/docs/claude-code/permissions
 
@@ -7508,15 +7536,10 @@ TaskOutput
 .
 Tool-specific permission rules
 Bash
-Bash rules match the whole command text, with
-*
-standing in for any text.
 Wildcard patterns
-shows which commands each rule shape matches and where to put the
+shows which commands each Bash rule shape matches and where to put the
 *
-. The rest of this section covers how Claude Code matches compound commands and wrappers, which wrappers and
-find
-actions a prefix rule can’t approve, what a rule doesn’t match, read-only commands, and redirections.
+.
 Compound commands
 Claude Code is aware of shell operators, so a rule like
 Bash(safe-cmd *)
@@ -8789,7 +8812,22 @@ WebFetch
 tool to these Cowork tools, so a managed
 Bash
 deny rule stops Claude from running shell commands in Cowork. When Claude Code blocks such a call, the message names the Cowork tool:
-Permission to use mcp__workspace__bash h
+Permission to use mcp__workspace__bash has been denied.
+Allow rules don’t carry over: Claude Code never applies a
+Bash
+allow rule to
+mcp__workspace__bash
+.
+Agent (subagents)
+Use
+Agent(AgentName)
+deny rules to control which
+subagents
+Claude can use:
+Agent(Explore)
+matches the Explore subagent
+Agent(Plan)
+matches the Plan s
 
 ## Source (agent-teams): https://docs.claude.com/en/docs/claude-code/agent-teams
 
@@ -8924,13 +8962,20 @@ Agent teams support two display modes:
 In-process
 : all teammates run inside your main terminal. Use the up and down arrow keys in the agent panel to select a teammate, then press Enter to view it and type to message it directly. Works in any terminal.
 Split panes
-: each teammate gets its own pane. You can see everyone’s output at once and click into a pane to interact directly. Requires tmux, or iTerm2.
+: each teammate gets its own pane. You can see everyone’s output at once and switch to a pane to interact directly. Requires tmux or iTerm2. On Windows, run Claude Code and tmux inside
+WSL
+.
 tmux
 has known limitations on certain operating systems and traditionally works best on macOS. Using
 tmux -CC
 in iTerm2 is the suggested entrypoint into
 tmux
 .
+If you use split panes and set usage tags with
+/tags
+, use tmux, including
+tmux -CC
+in iTerm2. Usage from teammates in iTerm2 panes without tmux isn’t tagged.
 With agent teams
 enabled
 , follow these steps to give each teammate its own pane:
@@ -8981,9 +9026,9 @@ it2
 appears in iTerm2, select
 Install it2 now
 to open the panes in your iTerm2 window.
-If you run Claude Code outside tmux and iTerm2, or the panes don’t open in your iTerm2 window, change
+If you run Claude Code on macOS, Linux, or WSL outside tmux and iTerm2, or the panes don’t open in your iTerm2 window, change the
 teammateMode
-again:
+setting again, then restart:
 Outside tmux and iTerm2
 : with tmux installed, set
 teammateMode
@@ -9039,9 +9084,6 @@ CLAUDE_CODE_SUBAGENT_MODEL
 when it’s set to anything other than
 inherit
 , and from the lead’s current model otherwise. Requires Claude Code v2.1.257 or later.
-Before v2.1.251,
-CLAUDE_CODE_SUBAGENT_MODEL
-came first in this order.
 teammateDefaultModel
 was removed in v2.1.234; Claude Code ignores a leftover value. Name the model in your prompt instead.
 Claude Code checks the model it selects for a teammate against any
@@ -9064,7 +9106,10 @@ Effort level of subagents and teammates
 Have teammates plan before implementing
 For complex or risky tasks, you can have teammates plan before implementing. A teammate that Claude spawns while the lead is in
 plan mode
-also works in plan mode until its plan is ready. Switch the lead into plan mode first, then ask for the teammate:
+also works in plan mode until its plan is ready.
+Start the lead with the
+--permission-mode plan
+flag, then ask for the teammate:
 Spawn an architect teammate to refactor the authentication module.
 When that teammate finishes planning, it sends a plan approval request to the lead. If you haven’t changed that teammate’s permission mode since it was spawned, Claude Code approves the plan as soon as the request arrives, without the lead reviewing it. Once approved, the teammate exits plan mode and begins implementation. Claude Code passes it the lead’s current
 permission mode
@@ -9257,8 +9302,8 @@ rules for that field
 , which cover a session started with
 --agent
 as well. An in-process teammate ignores the field and loads MCP servers from your project and user settings.
-When Claude messages an in-process teammate that is no longer running, Claude Code brings it back in the same session, restores any conversation saved for it, and gives it the message as its next prompt. After you resume a session, teammates aren’t brought back this way, per
-the resume limitation
+When Claude messages an in-process teammate that is no longer running, Claude Code brings it back in the same session. The teammate gets any conversation saved for it, with the message as its next prompt. For a session you exit and resume, see
+Limitations
 .
 For a teammate it brings back, Claude Code re-applies a definition that came from a project’s
 .claude/agents/
@@ -9434,7 +9479,7 @@ A teammate row that disappeared after sitting idle has been hidden, not stopped.
 N idle agents
 row that Enter expands. Send the teammate a message by name to bring a hidden row back.
 Check that the task you gave Claude was complex enough to warrant a team. Claude decides whether to spawn teammates based on the task.
-If you explicitly requested split panes, ensure tmux is installed and available in your PATH:
+If you explicitly requested split panes, ensure tmux is installed and available in your PATH on macOS, Linux, or WSL:
 which
 tmux
 For iTerm2, verify the
@@ -9555,12 +9600,8 @@ no server running
 , the session has already ended.
 Limitations
 Agent teams are experimental. Current limitations to be aware of:
-No session resumption with in-process teammates
-:
-/resume
-and
-/rewind
-do not restore in-process teammates. After resuming a session, the lead may attempt to message teammates that no longer exist. If this happens, tell the lead to spawn new teammates.
+Exiting and resuming leaves in-process teammates stopped
+: if the lead can’t reach a teammate afterward, tell it to spawn a new one.
 Task status can lag
 : teammates sometimes fail to mark tasks as completed, which blocks dependent tasks. If a task appears stuck, check whether the work is actually done and update the task status manually or tell the lead to nudge the teammate.
 Shutdown can be slow
@@ -9599,7 +9640,7 @@ Manual parallel sessions
 :
 Git worktrees
 let you run multiple Claude Code sessions yourself without automated team coordination
-{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","href":"fr/overview"},{"language":"de","href":"de/overview"},{"language":"it","href":"it/overview"},{"language":"jp","href":"ja/overview"},{"language":"es","href":"es/overview"},{"language":"ko","href":"ko/overview"},{"language":"zh-CN","href":"zh-CN/overview"},{"language":"zh-TW","href":"zh-TW/overview"},{"language":"ru","href":"ru/overview"},{"language":"id","href":"id/overview"},{"language":"pt-BR","href":"pt/overview"}]}},"deployment":{"deploymentMetadataValue":{"subdomain":"claude-code","hasAudioNarration":false,"actualSubdomain":"claude-code","customDomains":["code.claude.com"],"gitSource":{"type":"github","owner":"anthropics","repo":"claude-code-docs","deployBranch":"main","contentDirectory":"","isPrivate":true,"mountPath":"","label":"","_id":"6b10c2a09ffae5051c405973"},"feedback":{"thumbs":true,"agentFeedback":false},"entitlements":{"AI_CHAT":{"status":"ENABLED"},"REMOVE_BRANDING":{"status":"ENABLED"},"CONTEXTUAL_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"CODE_SNIPPET_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"WEB_MCP":{"status":"ENABLED"},"NARRATION":{"status":"ENABLED"}},"buildId":"6b1ccf1f983cb9d2772f5ca6","clientVersion":"0.0.4540","searchFilterCounts":[{"language":"de","tag":"Erste Schritte","count":68},{"language":"es","tag":"Primeros pasos","count":68},{"language":"fr","tag":"Premiers pas","count":68},{"language":"id","tag":"Memulai","count":68},{"language":"it","tag":"Per iniziare","count":68},{"language":"jp","tag":"はじめに","count":68},{"language":"ko","tag":"시작하기","count":68},{"language":"pt-BR","tag":"Primeiros passos","count":68},{"language":"ru","tag":"Начало работы","count":68},{"language":"zh-TW","tag":"快速入門","count":68},{"language":"en","tag":"Getting started","count":67},{"language":"zh-CN","tag":"快速入门","count":65},{"language":"en","tag":"Agent SDK","count":60},{"language":"en","tag":"Overview","count":59},{"language":"en","tag":"Plugins","count":56},{"language":"en","tag":"Setup and access","count":41},{"language":"de","tag":"Administration","count":38},{"language":"en","tag":"Administration","count":38},{"language":"es","tag":"Administración","count":38},{"language":"fr","tag":"Administration","count":38},{"language":"id","tag":"Administrasi","count":38},{"language":"it","tag":"Amministrazione","count":38},{"language":"jp","tag":"管理","count":38},{"language":"ko","tag":"관리","count":38},{"language":"pt-BR","tag":"Administração","count":38},{"language":"ru","tag":"Администрирование","count":38},{"language":"zh-CN","tag":"管理","count":38},{"language":"zh-TW","tag":"管理","count":38},{"language":"de","tag":"Agent SDK","count":36},{"language":"es","tag":"Agent SDK","count":36},{"language":"id","tag":"Agent SDK","count":36},{"language":"it","tag":"Agent SDK","count":36},{"language":"jp","tag":"Agent SDK","count":36},{"language":"pt-BR","tag":"Agent SDK","count":36},{"language":"ru","tag":"Agent SDK","count":36},{"language":"zh-CN","tag":"Agent SDK","count":36},{"language":"zh-TW","tag":"Agent SDK","count":36},{"language":"es","tag":"Configuración","count":33},{"language":"jp","tag":"設定","count":33},{"language":"zh-TW","tag":"設定","count":33},{"language":"de","tag":"Plugins","count":32},{"language":"es","tag":"Plugins","count":32},{"language":"fr","tag":"SDK Agent","count":32},{"language":"fr","tag":"Plugins","count":32},{"language":"id","tag":"Plugin","count":32},{"language":"it","tag":"Plugin","count":32},{"language":"jp","tag":"プラグイン","count":32},{"language":"ko","tag":"Agent SDK","count":32},{"language":"ko","tag":"플러그인","count":32},{"language":"pt-BR","tag":"Plugins","count":32},{"language":"ru","tag":"Плагины","count":32},{"language":"zh-CN","tag":"插件","count":32},{"language":"zh-TW","tag":"外掛","count":32},{"language":"de","tag":"Konfiguration","count":30},{"language":"de","tag":"Code-Review und Pull Requests","count":30},{"language":"en","tag":"Configuration","count":30},{"language":"es","tag":"Revisión de código y pull requests","count":30},{"language":"fr","tag":"Configuration","count":30},{"language":"fr","tag":"Revue de code et pull requests","count":30},{"language":"id","tag":"Konfigurasi","count":30},{"language":"id","tag":"Code review dan pull request","count":30},{"language":"it","tag":"Configurazione","count":30},{"language":"it","tag":"Code review e pull request","count":30},{"language":"jp","tag":"コードレビューとプルリクエスト","count":30},{"language":"ko","tag":"구성","count":30},{"language":"ko","tag":"코드 리뷰 및 풀 리퀘스트","count":30},{"language":"pt-BR","tag":"Configuração","count":30},{"language":"pt-BR","tag":"Revisão de código e pull requests","count":30},{"language":"ru","tag":"Конфигурация","count":30},{"language":"ru","tag":"Код-ревью и pull request","count":30},{"language":"zh-CN","tag":"配置","count":30},{"language":"zh-CN","tag":"代码审查与 Pull Request","count":30},{"language":"zh-TW","tag":"程式碼審查與 pull request","count":30},{"language":"en","tag":"Settings","count":29},{"language":"en","tag":"Code review and pull requests","count":29},{"language":"en","tag":"Reference","count":28},{"language":"de","tag":"Mit Claude Code entwickeln","count":22},{"language":"de","tag":"Plattformen und Integrationen","count":22},{"language":"es","tag":"Crea con Claude Code","count":22},{"language":"es","tag":"Plataformas e integraciones","count":22},{"language":"fr","tag":"Développer avec Claude Code","count":22},{"language":"fr","tag":"Plateformes et intégrations","count":22},{"language":"id","tag":"Membangun dengan Claude Code","count":22},{"language":"id","tag":"Platform dan integrasi","count":22},{"language":"it","tag":"Crea con Claude Code","count":22},{"language":"it","tag":"Piattaforme e integrazioni","count":22},{"language":"jp","tag":"Claude Code で構築","count":22},{"language":"jp","tag":"プラットフォームと連携","count":22},{"language":"ko","tag":"Claude Code로 만들기","count":22},{"language":"ko","tag":"플랫폼 및 통합","count":22},{"language":"pt-BR","tag":"Desenvolva com Claude Code","count":22},{"language":"pt-BR","tag":"Plataformas e integrações","count":22},{"language":"ru","tag":"Разработка с Claude Code","count":22},{"language":"ru","tag":"Платформы и интеграции","count":22},{"language":"zh-CN","tag":"使用 Claude Code 构建","count":22},{"language":"zh-CN","tag":"平台与集成","count":22},{"language":"zh-TW","tag":"使用 Claude Code 打造","count":22},{"language":"zh-TW","tag":"平台與整合","count":22},{"language":"de","tag":"Referenz","count":20},{"language":"es","tag":"Referencia","count":20},{"language":"fr","tag":"Référence","count":20},{"language":"id","tag":"Referensi","count":20},{"language":"it","tag":"Riferimento","count":20},{"language":"jp","tag":"リファレンス","count":20},{"language":"ko","tag":"레퍼런스","count":20},{"language":"pt-BR","tag":"Referência","count":20},{"language":"ru","tag":"Справочник","count":20},{"language":"zh-CN","tag":"参考","count":20},{"language":"de","tag":"Bereitstellung","count":12},{"language":"es","tag":"Despliegue","count":12},{"language":"fr","tag":"Déploiement","count":12},{"language":"id","tag":"Deployment","count":12},{"language":"it","tag":"Distribuzione","count":12},{"language":"jp","tag":"デプロイ","count":12},{"language":"ko","tag":"배포","count":12},{"language":"pt-BR","tag":"Implantação","count":12},{"language":"ru","tag":"Развёртывание","count":12},{"language":"zh-CN","tag":"部署","count":12},{"language":"zh-TW","tag":"部署","count":12},{"language":"zh-TW","tag":"參考","count":11}]},"assistantConfig":{"enableAskAiButton":false,"enableStarterQuestions":false,"enableAskAiSearchBar":true},"basePath":"/docs","hasChatPermissions":true,"hasWebMcpPermissions":true,"toggles":[{"name":"kill-isr","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"assistant-bash","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"chat-bucketing-batched","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-mintlify-slack","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-integrations-settings","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-pr-grouping","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"custom-prefix","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"analytics-v7","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"user-flows-analytics","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"no-publish-flow","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving-live","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"stripTemperatureMiddleware","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"support-platform-pylon-zendesk","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"instant-rollback","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications-server","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-no
+{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Entreprise","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Carrières","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Recherche","href":"https://www.anthropic.com/research"},{"label":"Actualités","href":"https://www.anthropic.com/news"},{"label":"Centre de confiance","href":"https://trust.anthropic.com/"},{"label":"Transparence","href":"https://www.anthropic.com/transparency"}]},{"header":"Aide et sécurité","items":[{"label":"Disponibilité","href":"https://www.anthropic.com/supported-countries"},{"label":"État du service","href":"https://status.anthropic.com/"},{"label":"Centre d'assistance","href":"https://support.claude.com/"}]},{"header":"Apprendre","items":[{"label":"Formations","href":"https://academy.claude.com/"},{"label":"Connecteurs MCP","href":"https://claude.com/partners/mcp"},{"label":"Témoignages clients","href":"https://www.claude.com/customers"},{"label":"Blog d'ingénierie","href":"https://www.anthropic.com/engineering"},{"label":"Événements","href":"https://www.anthropic.com/events"},{"label":"Propulsé par Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partenaires de services","href":"https://claude.com/partners/services"},{"label":"Programme pour les startups","href":"https://claude.com/programs/startups"}]},{"header":"Conditions et politiques","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de confidentialité","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de divulgation responsable","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Politique d'utilisation","href":"https://www.anthropic.com/legal/aup"},{"label":"Conditions commerciales","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Conditions grand public","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Ouvrir Claude Code","href":"https://claude.ai/code"}},"href":"fr/overview"},{"language":"de","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Unternehmen","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Jobs","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Forschung","href":"https://www.anthropic.com/research"},{"label":"Aktuelles","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparenz","href":"https://www.anthropic.com/transparency"}]},{"header":"Hilfe \u0026 Sicherheit","items":[{"label":"Verfügbarkeit","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Kundenservice","href":"https://support.claude.com/"}]},{"header":"Lernen","items":[{"label":"Kurse","href":"https://academy.claude.com/"},{"label":"MCP-Konnektoren","href":"https://claude.com/partners/mcp"},{"label":"Kundenberichte","href":"https://www.claude.com/customers"},{"label":"Engineering-Blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Servicepartner","href":"https://claude.com/partners/services"},{"label":"Startup-Programm","href":"https://claude.com/programs/startups"}]},{"header":"Bedingungen \u0026 Richtlinien","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Datenschutzrichtlinie","href":"https://www.anthropic.com/legal/privacy"},{"label":"Richtlinie zur verantwortungsvollen Offenlegung","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Nutzungsrichtlinie","href":"https://www.anthropic.com/legal/aup"},{"label":"AGB: Gewerblich","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"AGB: Verbraucher","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code öffnen","href":"https://claude.ai/code"}},"href":"de/overview"},{"language":"it","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Azienda","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Lavora con noi","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Ricerca","href":"https://www.anthropic.com/research"},{"label":"Notizie","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Trasparenza","href":"https://www.anthropic.com/transparency"}]},{"header":"Assistenza e sicurezza","items":[{"label":"Disponibilità","href":"https://www.anthropic.com/supported-countries"},{"label":"Stato del servizio","href":"https://status.anthropic.com/"},{"label":"Centro assistenza","href":"https://support.claude.com/"}]},{"header":"Formazione","items":[{"label":"Corsi","href":"https://academy.claude.com/"},{"label":"Connettori MCP","href":"https://claude.com/partners/mcp"},{"label":"Storie dei clienti","href":"https://www.claude.com/customers"},{"label":"Blog di ingegneria","href":"https://www.anthropic.com/engineering"},{"label":"Eventi","href":"https://www.anthropic.com/events"},{"label":"Basato su Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partner di servizio","href":"https://claude.com/partners/services"},{"label":"Programma per startup","href":"https://claude.com/programs/startups"}]},{"header":"Termini e politiche","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Informativa sulla privacy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politica di divulgazione responsabile","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Norme d'uso","href":"https://www.anthropic.com/legal/aup"},{"label":"Termini commerciali","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Termini per i consumatori","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Apri Claude Code","href":"https://claude.ai/code"}},"href":"it/overview"},{"language":"jp","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"企業","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"採用情報","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"研究","href":"https://www.anthropic.com/research"},{"label":"ニュース","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"透明性","href":"https://www.anthropic.com/transparency"}]},{"header":"ヘルプとセキュリティ","items":[{"label":"サポート対象国・地域","href":"https://www.anthropic.com/supported-countries"},{"label":"稼働状況","href":"https://status.anthropic.com/"},{"label":"サポートセンター","href":"https://support.claude.com/"}]},{"header":"学ぶ","items":[{"label":"コース","href":"https://academy.claude.com/"},{"label":"MCP コネクタ","href":"https://claude.com/partners/mcp"},{"label":"顧客事例","href":"https://www.claude.com/customers"},{"label":"エンジニアリングブログ","href":"https://www.anthropic.com/engineering"},{"label":"イベント","href":"https://www.anthropic.com/events"},{"label":"Claude を活用","href":"https://claude.com/partners/powered-by-claude"},{"label":"サービスパートナー","href":"https://claude.com/partners/services"},{"label":"スタートアップ向けプログラム","href":"https://claude.com/programs/startups"}]},{"header":"規約とポリシー","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"プライバシーポリシー","href":"https://www.anthropic.com/legal/privacy"},{"label":"責任ある開示ポリシー","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"利用ポリシー","href":"https://www.anthropic.com/legal/aup"},{"label":"利用規約：商用","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"利用規約：消費者","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code を開く","href":"https://claude.ai/code"}},"href":"ja/overview"},{"language":"es","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Empresa","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Trabaja con nosotros","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Investigación","href":"https://www.anthropic.com/research"},{"label":"Noticias","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparencia","href":"https://www.anthropic.com/transparency"}]},{"heade
 
 ## Source (commands): https://docs.claude.com/en/docs/claude-code/commands
 
@@ -9639,23 +9680,26 @@ and
 immediately. Before v2.1.234, Claude Code queued those dialogs until the turn finished.
 Commands across a typical workflow
 Most commands are useful at a specific point in a session, from setting up a project to shipping a change.
-First session in a repo.
-Run
+First session in a repo
+In your first session in a repository, run
 /init
 to generate a starter
 CLAUDE.md
 , then
 /memory
-to refine it. Use
+to refine it, unless the repository already has an
+AGENTS.md
+. Use
 /mcp
 to set up any servers the project needs, ask Claude to create any
 subagents
 you want, and run
 /permissions
 to set your approval rules.
-During a task.
+During a task
+Before a large change in your task, run
 /plan
-switches into plan mode before a large change.
+to have Claude write a plan.
 /model
 and
 /effort
@@ -9666,7 +9710,7 @@ shows what’s filling the window and
 summarizes it to free space. Use
 /btw
 for a side question that shouldn’t add to the conversation history.
-Run work in parallel.
+Run work in parallel
 Claude delegates side tasks to
 subagents
 , and
@@ -9682,9 +9726,10 @@ worktree
 . See
 Run agents in parallel
 for how these approaches relate.
-Before you ship.
+Before you ship
+Before you ship, run
 /diff
-shows what changed.
+to see what changed.
 /code-review
 checks the current diff for correctness bugs and can apply the findings with
 --fix
@@ -9697,9 +9742,10 @@ is an alias.
 runs a multi-agent review in the cloud.
 /security-review
 checks the diff for security vulnerabilities.
-Between sessions.
+Between sessions
+To start fresh on a new task while keeping project memory, run
 /clear
-starts fresh on a new task while keeping project memory.
+.
 /resume
 returns to an earlier conversation,
 /branch
@@ -9712,9 +9758,10 @@ background session
 pulls a cloud session into this terminal, and
 /remote-control
 lets you continue this local session from another device.
-When something is wrong.
+When something is wrong
+When something goes wrong in a session,
 /rewind
-rolls code and conversation back to a checkpoint, or summarizes part of the conversation.
+rolls code and conversation back to a checkpoint.
 /doctor
 runs a setup checkup that diagnoses installation and configuration issues and can fix them,
 /debug
@@ -9764,7 +9811,7 @@ run. If you run
 /add-dir
 while Claude is responding, Claude’s next tool call can access the directory once you confirm the add
 /advisor [model|off]
-Enable or disable the
+The advisor is deprecated and turns off starting in January 2027. Enable or disable the
 advisor tool
 , which consults a second model for guidance at key moments during a task. Accepts
 fable
@@ -9776,11 +9823,6 @@ sonnet
 fable
 requires
 Fable access
-. Without an argument, opens a picker. In a session without an interactive terminal, or over
-Remote Control
-, pass the model or
-off
-as an argument; with no argument there, the command prints the current advisor as text. These forms require Claude Code v2.1.260 or later
 /agents
 Print a reminder to ask Claude to create or manage
 subagents
@@ -9883,9 +9925,12 @@ that reports back into this conversation, use
 /btw [question]
 Ask a
 side question
-about the current session without adding to the conversation. If you run
-/btw
-without a question, Claude Code shows your most recent side question so you can browse earlier answers; if you haven’t asked one yet, Claude Code prints a usage line
+about the current session without adding to the conversation
+/buddy
+From December 15 through January 3 UTC, hatch or pick a
+virtual pet
+that sits beside the message box. Requires a Pro, Max, or Ultra plan. In the terminal, use Claude Code v2.1.347 or later and
+fullscreen mode
 /bug [report]
 Report a bug or share your conversation. You choose how much session history to include and confirm on a consent screen before anything is sent. When you’re signed in to Anthropic on a first-party connection, the report goes to Anthropic; on a third-party provider, or without Anthropic credentials, Claude Code writes the report to a
 local archive under
@@ -9956,7 +10001,7 @@ the rewind menu’s previous-session entry
 /reset
 ,
 /new
-/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]
+/code-review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--include-nits] [--include-pre-existing] [--max-findings n|all|default] [pr#|branch|path]
 Skill
 .
 Review the current diff, or a PR number, branch, or path you pass, for correctness bugs. Pass
@@ -10078,22 +10123,15 @@ doesn’t draft designs. Available on the Anthropic API. On Amazon Bedrock, Goog
 /design consent
 ,
 /design revoke
-Grant Claude access to
-Claude Design
-, or withdraw it. When a reply from Claude asks you to run
-/design consent
-, type it at the Claude Code prompt yourself
+,
 /design-login
-Authorize design-system access for
+Removed in v2.1.349, because standalone Claude Design at claude.ai/design has closed.
 /design-sync
-with your claude.ai account. Sign in with
+no longer needs them. On earlier versions, run
 /design-login
-whenever
+if
 /design-sync
-or
-/design consent
-tells you to. This sign-in is for the standalone Claude Design site at claude.ai/design, which closes by December 14, 2026; see
-Move from standalone Claude Design to Claude
+asks for it
 /design-sync [hint]
 Skill
 .
@@ -10103,7 +10141,7 @@ Design System artifact
 /design-sync Acme DS
 . Publishing an artifact requires Claude Code v2.1.329 or later and a session that
 meets the requirements
-. Otherwise, the sync stops or uploads to standalone claude.ai/design. The command is unavailable on
+. Otherwise, the sync stops. The command is unavailable on
 third-party providers
 and through a
 Claude apps gateway
@@ -10196,13 +10234,8 @@ Toggle fast mode
 /feedback [report]
 Send product feedback about Claude Code. Opens the same dialog as
 /bug
-, with the same consent step, sending rules, and mid-turn behavior. In sessions with
-Claude-drafted feedback
-,
-/feedback
-with no argument opens the drafts queue instead, where you review, edit, send, or discard the drafts Claude queued; the queue includes an option to write a new report in the dialog. With an argument, and for
-/bug
-always, the dialog opens directly
+, with the same consent step, sending rules, and mid-turn behavior. For feedback drafts that Claude saved earlier, see
+SendFeedback tool behavior
 /fewer-permission-prompts
 Skill
 .
@@ -10393,6 +10426,10 @@ and in Anthropic-hosted
 cloud sessions
 , not in the terminal or IDE extensions. Requires Claude Code v2.1.323 or later and a Team or Enterprise account where the
 Motion template is available
+/notifications
+List this session’s notifications, such as an expiring login or an MCP server that needs sign-in. Rolling out gradually, so check whether your
+/
+menu lists it. Requires Claude Code v2.1.348 or later
 /output-style [style]
 List
 output styles
@@ -10414,9 +10451,18 @@ tab. In the desktop app, edit your
 settings files
 instead. Alias:
 /allowed-tools
-/plan [description]
-Enter plan mode directly from the prompt. Pass an optional description to enter plan mode and immediately start with that task, for example
+/plan [open|description]
+Have Claude write a plan before it starts the work, in
+plan mode
+or
+a sidebar
+. Pass an optional description to start with that task, for example
 /plan fix the auth bug
+. To open the session’s plan in the sidebar or your editor, run
+/plan open
+in a local terminal session. When
+/plan open
+uses your editor, Claude Code also turns on plan mode
 /plugin [subcommand]
 Manage Claude Code
 plugins
@@ -10448,6 +10494,13 @@ gh
 CLI
 /privacy-settings
 View and update your privacy settings or get a link to them on claude.ai. Only available for Pro, Max, and Ultra plan subscribers
+/project [id|address|clear] [--save]
+Set the claude.ai Project for this session’s usage reports. Requires Claude Code v2.1.345 or later and
+feature-flag fetching
+. Available on Enterprise plans, depending on your organization’s
+data and compliance setup
+. See
+Set the claude.ai Project for a session
 /radio
 Open Claude FM lo-fi radio in your browser. Prints the stream URL when no browser is available
 /rate-limit-options
@@ -10487,9 +10540,8 @@ for cloud sessions you start from the CLI
 /rename [name]
 Rename the current session and show the name on the prompt bar. Without a name, auto-generates one from conversation history. Also available in non-interactive mode (
 -p
-). From every rename surface, including claude.ai and the desktop app, Claude Code replaces control and invisible characters in the new name with spaces and caps the name at 200 characters. If the name is empty once invisible characters are removed, Claude Code rejects it and shows
+). Claude Code caps the name at 200 characters and replaces its control characters and most invisible characters with spaces. If that leaves the name empty, you see
 That name is empty once invisible characters are removed. Usage: /rename <name>
-. The character replacement and length cap require Claude Code v2.1.221 or later
 /restart
 Restart Claude Code and resume this session, which applies an installed update. Run it when the footer offers it after an update installs. Requires a Pro, Max, or Ultra plan and a native install on macOS or Linux, not WSL. Requires Claude Code v2.1.288 or later. Alias:
 /update
@@ -10506,19 +10558,12 @@ on an empty prompt to return to agent view, which also lists the conversation yo
 claude attach
 or stop it first. Alias:
 /continue
-/review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--max-findings n|all|default] [pr#|branch|path]
+/review [low|medium|high|xhigh|max|ultra] [--fix] [--comment] [--include-nits] [--include-pre-existing] [--max-findings n|all|default] [pr#|branch|path]
 Alias of
 /code-review
 : reviews the current diff, or a PR number, branch, or path you pass, such as
 /review 1234
-, and takes the same effort levels and flags. With no level given, the review reuses the last
-low
-through
-max
-level you typed; see
-Review locally with
-/code-review
-for the exact rules. For a deep cloud review, use
+, and takes the same effort levels and flags. For a deep cloud review, use
 /code-review ultra
 /rewind
 Rewind the conversation and/or code to a previous point, or summarize from a selected message. See
@@ -10588,7 +10633,9 @@ Commit and push your work
 where
 /ship
 can
-, open a GitHub pull request for your branch if it has none, then review the change. Claude then watches the pull request in this session and pushes fixes for review feedback and failing checks.
+, open a GitHub,
+GitLab, Bitbucket, or Azure DevOps
+pull request if your branch has none, then review the change. Claude then watches the pull request in this session and pushes fixes for review feedback and failing checks.
 /ship stop
 ends the watch. See
 Get a pull request ready with
@@ -10670,7 +10717,7 @@ status line
 /steward [pr] [+bot]
 Skill
 .
-Watch your open GitHub pull request in this session and push fixes for review feedback and failing checks, without the review that
+Watch your open pull request on GitHub, GitLab, Bitbucket, or Azure DevOps in this session and push fixes for review feedback and failing checks. Skips the review that
 /ship
 runs first.
 /steward stop
@@ -10704,11 +10751,26 @@ agent view is turned off
 isn’t available and
 /fork
 spawns the forked subagent instead
+/tags [tag=value ...|clear]
+Choose up to five of your admin’s tags for this session’s usage reports. Run
+/tags
+alone to pick from a list. Available on Enterprise plans, depending on your organization’s
+data and compliance setup
+. Requires Claude Code v2.1.345 or later, a claude.ai sign-in,
+feature-flag fetching
+, and a tag with predefined values that’s
+Optional
+or
+Required
+for
+Chats and sessions
+. Not available in
+cloud sessions
 /tasks
 View and manage background work in the current session, including subagents that have finished. Also available as
 /bashes
 /team-onboarding
-Generate a team onboarding guide from your Claude Code usage history. Claude analyzes your sessions, commands, and MCP server usage from the past 30 days. It produces a markdown guide a teammate can paste as a first message to get set up quickly. For claude.ai subscribers on Team and Enterprise plans, also returns a share link teammates can open directly in Claude Code
+Generate a team onboarding guide from your Claude Code usage history. Claude analyzes your sessions, commands, and MCP server usage from the past 30 days. It produces a markdown guide a teammate can paste as a first message to get set up quickly. For claude.ai subscribers on Team and Enterprise plans, it can also return a share link teammates can open directly in Claude Code
 /teleport
 Pull a
 cloud session
@@ -10882,7 +10944,7 @@ Interactive mode
 : keyboard shortcuts, Vim mode, and command history
 CLI reference
 : launch-time flags
-{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","href":"fr/overview"},{"language":"de","href":"de/overview"},{"language":"it","href":"it/overview"},{"language":"jp","href":"ja/overview"},{"language":"es","href":"es/overview"},{"language":"ko","href":"ko/overview"},{"language":"zh-CN","href":"zh-CN/overview"},{"language":"zh-TW","href":"zh-TW/overview"},{"language":"ru","href":"ru/overview"},{"language":"id","href":"id/overview"},{"language":"pt-BR","href":"pt/overview"}]}},"deployment":{"deploymentMetadataValue":{"subdomain":"claude-code","hasAudioNarration":false,"actualSubdomain":"claude-code","customDomains":["code.claude.com"],"gitSource":{"type":"github","owner":"anthropics","repo":"claude-code-docs","deployBranch":"main","contentDirectory":"","isPrivate":true,"mountPath":"","label":"","_id":"6b10c2a09ffae5051c405973"},"feedback":{"thumbs":true,"agentFeedback":false},"entitlements":{"AI_CHAT":{"status":"ENABLED"},"REMOVE_BRANDING":{"status":"ENABLED"},"CONTEXTUAL_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"CODE_SNIPPET_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"WEB_MCP":{"status":"ENABLED"},"NARRATION":{"status":"ENABLED"}},"buildId":"6b1ccf1f983cb9d2772f5ca6","clientVersion":"0.0.4540","searchFilterCounts":[{"language":"de","tag":"Erste Schritte","count":68},{"language":"es","tag":"Primeros pasos","count":68},{"language":"fr","tag":"Premiers pas","count":68},{"language":"id","tag":"Memulai","count":68},{"language":"it","tag":"Per iniziare","count":68},{"language":"jp","tag":"はじめに","count":68},{"language":"ko","tag":"시작하기","count":68},{"language":"pt-BR","tag":"Primeiros passos","count":68},{"language":"ru","tag":"Начало работы","count":68},{"language":"zh-TW","tag":"快速入門","count":68},{"language":"en","tag":"Getting started","count":67},{"language":"zh-CN","tag":"快速入门","count":65},{"language":"en","tag":"Agent SDK","count":60},{"language":"en","tag":"Overview","count":59},{"language":"en","tag":"Plugins","count":56},{"language":"en","tag":"Setup and access","count":41},{"language":"de","tag":"Administration","count":38},{"language":"en","tag":"Administration","count":38},{"language":"es","tag":"Administración","count":38},{"language":"fr","tag":"Administration","count":38},{"language":"id","tag":"Administrasi","count":38},{"language":"it","tag":"Amministrazione","count":38},{"language":"jp","tag":"管理","count":38},{"language":"ko","tag":"관리","count":38},{"language":"pt-BR","tag":"Administração","count":38},{"language":"ru","tag":"Администрирование","count":38},{"language":"zh-CN","tag":"管理","count":38},{"language":"zh-TW","tag":"管理","count":38},{"language":"de","tag":"Agent SDK","count":36},{"language":"es","tag":"Agent SDK","count":36},{"language":"id","tag":"Agent SDK","count":36},{"language":"it","tag":"Agent SDK","count":36},{"language":"jp","tag":"Agent SDK","count":36},{"language":"pt-BR","tag":"Agent SDK","count":36},{"language":"ru","tag":"Agent SDK","count":36},{"language":"zh-CN","tag":"Agent SDK","count":36},{"language":"zh-TW","tag":"Agent SDK","count":36},{"language":"es","tag":"Configuración","count":33},{"language":"jp","tag":"設定","count":33},{"language":"zh-TW","tag":"設定","count":33},{"language":"de","tag":"Plugins","count":32},{"language":"es","tag":"Plugins","count":32},{"language":"fr","tag":"SDK Agent","count":32},{"language":"fr","tag":"Plugins","count":32},{"language":"id","tag":"Plugin","count":32},{"language":"it","tag":"Plugin","count":32},{"language":"jp","tag":"プラグイン","count":32},{"language":"ko","tag":"Agent SDK","count":32},{"language":"ko","tag":"플러그인","count":32},{"language":"pt-BR","tag":"Plugins","count":32},{"language":"ru","tag":"Плагины","count":32},{"language":"zh-CN","tag":"插件","count":32},{"language":"zh-TW","tag":"外掛","count":32},{"language":"de","tag":"Konfiguration","count":30},{"language":"de","tag":"Code-Review und Pull Requests","count":30},{"language":"en","tag":"Configuration","count":30},{"language":"es"
+{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Entreprise","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Carrières","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Recherche","href":"https://www.anthropic.com/research"},{"label":"Actualités","href":"https://www.anthropic.com/news"},{"label":"Centre de confiance","href":"https://trust.anthropic.com/"},{"label":"Transparence","href":"https://www.anthropic.com/transparency"}]},{"header":"Aide et sécurité","items":[{"label":"Disponibilité","href":"https://www.anthropic.com/supported-countries"},{"label":"État du service","href":"https://status.anthropic.com/"},{"label":"Centre d'assistance","href":"https://support.claude.com/"}]},{"header":"Apprendre","items":[{"label":"Formations","href":"https://academy.claude.com/"},{"label":"Connecteurs MCP","href":"https://claude.com/partners/mcp"},{"label":"Témoignages clients","href":"https://www.claude.com/customers"},{"label":"Blog d'ingénierie","href":"https://www.anthropic.com/engineering"},{"label":"Événements","href":"https://www.anthropic.com/events"},{"label":"Propulsé par Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partenaires de services","href":"https://claude.com/partners/services"},{"label":"Programme pour les startups","href":"https://claude.com/programs/startups"}]},{"header":"Conditions et politiques","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de confidentialité","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de divulgation responsable","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Politique d'utilisation","href":"https://www.anthropic.com/legal/aup"},{"label":"Conditions commerciales","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Conditions grand public","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Ouvrir Claude Code","href":"https://claude.ai/code"}},"href":"fr/overview"},{"language":"de","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Unternehmen","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Jobs","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Forschung","href":"https://www.anthropic.com/research"},{"label":"Aktuelles","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparenz","href":"https://www.anthropic.com/transparency"}]},{"header":"Hilfe \u0026 Sicherheit","items":[{"label":"Verfügbarkeit","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Kundenservice","href":"https://support.claude.com/"}]},{"header":"Lernen","items":[{"label":"Kurse","href":"https://academy.claude.com/"},{"label":"MCP-Konnektoren","href":"https://claude.com/partners/mcp"},{"label":"Kundenberichte","href":"https://www.claude.com/customers"},{"label":"Engineering-Blog","href":"https://www.anthropic.com/engineering"
 
 ## Source (plugins): https://docs.claude.com/en/docs/claude-code/plugins
 
@@ -11015,7 +11077,7 @@ Claude Marketplace
 .
 Claude Code adds Anthropic’s official marketplace the first time you start an interactive terminal session, unless a
 managed policy
-blocks it. Claude Code doesn’t add Anthropic’s community marketplace on its own. To distinguish Anthropic’s marketplaces, read
+blocks it. For topic-specific and deprecated marketplaces, see
 Anthropic’s marketplaces
 . To see what the official one lists, open the
 Discover
@@ -11075,7 +11137,7 @@ managed settings
 Manage plugins for your organization
 for those controls.
 Understand install scopes
-When you install a plugin, you pick a scope, and the scope decides who the plugin is enabled for:
+You can enable a plugin for yourself, for everyone in a repository, or for yourself in one repository:
 User scope
 : enabled for you in every project on this computer
 Project scope
@@ -11129,7 +11191,7 @@ Manage plugins for your organization
 Fix a problem
 :
 Troubleshoot plugins
-{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","href":"fr/overview"},{"language":"de","href":"de/overview"},{"language":"it","href":"it/overview"},{"language":"jp","href":"ja/overview"},{"language":"es","href":"es/overview"},{"language":"ko","href":"ko/overview"},{"language":"zh-CN","href":"zh-CN/overview"},{"language":"zh-TW","href":"zh-TW/overview"},{"language":"ru","href":"ru/overview"},{"language":"id","href":"id/overview"},{"language":"pt-BR","href":"pt/overview"}]}},"deployment":{"deploymentMetadataValue":{"subdomain":"claude-code","hasAudioNarration":false,"actualSubdomain":"claude-code","customDomains":["code.claude.com"],"gitSource":{"type":"github","owner":"anthropics","repo":"claude-code-docs","deployBranch":"main","contentDirectory":"","isPrivate":true,"mountPath":"","label":"","_id":"6b10c2a09ffae5051c405973"},"feedback":{"thumbs":true,"agentFeedback":false},"entitlements":{"AI_CHAT":{"status":"ENABLED"},"REMOVE_BRANDING":{"status":"ENABLED"},"CONTEXTUAL_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"CODE_SNIPPET_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"WEB_MCP":{"status":"ENABLED"},"NARRATION":{"status":"ENABLED"}},"buildId":"6b1ccf1f983cb9d2772f5ca6","clientVersion":"0.0.4540","searchFilterCounts":[{"language":"de","tag":"Erste Schritte","count":68},{"language":"es","tag":"Primeros pasos","count":68},{"language":"fr","tag":"Premiers pas","count":68},{"language":"id","tag":"Memulai","count":68},{"language":"it","tag":"Per iniziare","count":68},{"language":"jp","tag":"はじめに","count":68},{"language":"ko","tag":"시작하기","count":68},{"language":"pt-BR","tag":"Primeiros passos","count":68},{"language":"ru","tag":"Начало работы","count":68},{"language":"zh-TW","tag":"快速入門","count":68},{"language":"en","tag":"Getting started","count":67},{"language":"zh-CN","tag":"快速入门","count":65},{"language":"en","tag":"Agent SDK","count":60},{"language":"en","tag":"Overview","count":59},{"language":"en","tag":"Plugins","count":56},{"language":"en","tag":"Setup and access","count":41},{"language":"de","tag":"Administration","count":38},{"language":"en","tag":"Administration","count":38},{"language":"es","tag":"Administración","count":38},{"language":"fr","tag":"Administration","count":38},{"language":"id","tag":"Administrasi","count":38},{"language":"it","tag":"Amministrazione","count":38},{"language":"jp","tag":"管理","count":38},{"language":"ko","tag":"관리","count":38},{"language":"pt-BR","tag":"Administração","count":38},{"language":"ru","tag":"Администрирование","count":38},{"language":"zh-CN","tag":"管理","count":38},{"language":"zh-TW","tag":"管理","count":38},{"language":"de","tag":"Agent SDK","count":36},{"language":"es","tag":"Agent SDK","count":36},{"language":"id","tag":"Agent SDK","count":36},{"language":"it","tag":"Agent SDK","count":36},{"language":"jp","tag":"Agent SDK","count":36},{"language":"pt-BR","tag":"Agent SDK","count":36},{"language":"ru","tag":"Agent SDK","count":36},{"language":"zh-CN","tag":"Agent SDK","count":36},{"language":"zh-TW","tag":"Agent SDK","count":36},{"language":"es","tag":"Configuración","count":33},{"language":"jp","tag":"設定","count":33},{"language":"zh-TW","tag":"設定","count":33},{"language":"de","tag":"Plugins","count":32},{"language":"es","tag":"Plugins","count":32},{"language":"fr","tag":"SDK Agent","count":32},{"language":"fr","tag":"Plugins","count":32},{"language":"id","tag":"Plugin","count":32},{"language":"it","tag":"Plugin","count":32},{"language":"jp","tag":"プラグイン","count":32},{"language":"ko","tag":"Agent SDK","count":32},{"language":"ko","tag":"플러그인","count":32},{"language":"pt-BR","tag":"Plugins","count":32},{"language":"ru","tag":"Плагины","count":32},{"language":"zh-CN","tag":"插件","count":32},{"language":"zh-TW","tag":"外掛","count":32},{"language":"de","tag":"Konfiguration","count":30},{"language":"de","tag":"Code-Review und Pull Requests","count":30},{"language":"en","tag":"Configuration","count":30},{"language":"es","tag":"Revisión de código y pull requests","count":30},{"language":"fr","tag":"Configuration","count":30},{"language":"fr","tag":"Revue de code et pull requests","count":30},{"language":"id","tag":"Konfigurasi","count":30},{"language":"id","tag":"Code review dan pull request","count":30},{"language":"it","tag":"Configurazione","count":30},{"language":"it","tag":"Code review e pull request","count":30},{"language":"jp","tag":"コードレビューとプルリクエスト","count":30},{"language":"ko","tag":"구성","count":30},{"language":"ko","tag":"코드 리뷰 및 풀 리퀘스트","count":30},{"language":"pt-BR","tag":"Configuração","count":30},{"language":"pt-BR","tag":"Revisão de código e pull requests","count":30},{"language":"ru","tag":"Конфигурация","count":30},{"language":"ru","tag":"Код-ревью и pull request","count":30},{"language":"zh-CN","tag":"配置","count":30},{"language":"zh-CN","tag":"代码审查与 Pull Request","count":30},{"language":"zh-TW","tag":"程式碼審查與 pull request","count":30},{"language":"en","tag":"Settings","count":29},{"language":"en","tag":"Code review and pull requests","count":29},{"language":"en","tag":"Reference","count":28},{"language":"de","tag":"Mit Claude Code entwickeln","count":22},{"language":"de","tag":"Plattformen und Integrationen","count":22},{"language":"es","tag":"Crea con Claude Code","count":22},{"language":"es","tag":"Plataformas e integraciones","count":22},{"language":"fr","tag":"Développer avec Claude Code","count":22},{"language":"fr","tag":"Plateformes et intégrations","count":22},{"language":"id","tag":"Membangun dengan Claude Code","count":22},{"language":"id","tag":"Platform dan integrasi","count":22},{"language":"it","tag":"Crea con Claude Code","count":22},{"language":"it","tag":"Piattaforme e integrazioni","count":22},{"language":"jp","tag":"Claude Code で構築","count":22},{"language":"jp","tag":"プラットフォームと連携","count":22},{"language":"ko","tag":"Claude Code로 만들기","count":22},{"language":"ko","tag":"플랫폼 및 통합","count":22},{"language":"pt-BR","tag":"Desenvolva com Claude Code","count":22},{"language":"pt-BR","tag":"Plataformas e integrações","count":22},{"language":"ru","tag":"Разработка с Claude Code","count":22},{"language":"ru","tag":"Платформы и интеграции","count":22},{"language":"zh-CN","tag":"使用 Claude Code 构建","count":22},{"language":"zh-CN","tag":"平台与集成","count":22},{"language":"zh-TW","tag":"使用 Claude Code 打造","count":22},{"language":"zh-TW","tag":"平台與整合","count":22},{"language":"de","tag":"Referenz","count":20},{"language":"es","tag":"Referencia","count":20},{"language":"fr","tag":"Référence","count":20},{"language":"id","tag":"Referensi","count":20},{"language":"it","tag":"Riferimento","count":20},{"language":"jp","tag":"リファレンス","count":20},{"language":"ko","tag":"레퍼런스","count":20},{"language":"pt-BR","tag":"Referência","count":20},{"language":"ru","tag":"Справочник","count":20},{"language":"zh-CN","tag":"参考","count":20},{"language":"de","tag":"Bereitstellung","count":12},{"language":"es","tag":"Despliegue","count":12},{"language":"fr","tag":"Déploiement","count":12},{"language":"id","tag":"Deployment","count":12},{"language":"it","tag":"Distribuzione","count":12},{"language":"jp","tag":"デプロイ","count":12},{"language":"ko","tag":"배포","count":12},{"language":"pt-BR","tag":"Implantação","count":12},{"language":"ru","tag":"Развёртывание","count":12},{"language":"zh-CN","tag":"部署","count":12},{"language":"zh-TW","tag":"部署","count":12},{"language":"zh-TW","tag":"參考","count":11}]},"assistantConfig":{"enableAskAiButton":false,"enableStarterQuestions":false,"enableAskAiSearchBar":true},"basePath":"/docs","hasChatPermissions":true,"hasWebMcpPermissions":true,"toggles":[{"name":"kill-isr","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"assistant-bash","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"chat-bucketing-batched","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-mintlify-slack","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-integrations-settings","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-pr-grouping","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"custom-prefix","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"analytics-v7","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"user-flows-analytics","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"no-publish-flow","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving-live","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"stripTemperatureMiddleware","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"support-platform-pylon-zendesk","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"instant-rollback","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications-server","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-fable","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"fixed-ai-action-pricing","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automation-resolve-merge-conflict","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"scoped-publishing","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"mintql","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"page-level-analytics","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"editor-version-history-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"billing-page-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"full-page-search","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"workspace-projects","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"fork-pr-previews","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"revalidation-jwt","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"hobby-abuse-scan","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"dashboard-inbox","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"turbopuffer-dual-write","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"approve-review-flow","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"editor-metadata","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"turbopuffer-serve","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"live-agents","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"screenshot-agent","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"auth-vite-slash-docs-origin","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"starter-pricing","enabled":true,"variant":{"name":"treatment","enabled":true,"payload":{"type":"string","value":"treatment"},"feature_enabled":true},"impressionData":false},{"name":"llms-txt-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"auth-vite-origin","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"dashboard-guests","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"docs-fs-sandbox-scan","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"azure-byok","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"indexing-partners","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false}],"starterQuestions":[],"googleFontsInlined":false},"customCss":[{"filePath":"button.css","content":".btn{position:relative;display:inline-flex;gap:0.5rem;align-items:center;justify-content:center;flex-shrink:0;min-width:5rem;height:2.25rem;padding:0.5rem 1rem;white-space:nowrap;font-family:Styrene;font-weight:600;border-radius:0.5rem;\u0026:active{transform:scale(0.985)}\u0026.size-xs{height:1.75rem;min-width:3.5rem;padding:0 0.5rem;border-radius:0.25rem;font-size:0.75rem;gap:0.25rem}\u0026.size-sm{height:2rem;min-width:4rem;padding:0 0.75rem;border-radius:0.375rem;font-size:0.75rem}\u0026.size-lg{height:2.75rem;min-width:6rem;padding:0 1.25rem;border-radius:0.6rem}\u0026:disabled{pointer-events:none;opacity:0.5;box-shadow:none}\u0026:focus-visible{outline:none;--tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow)}\u0026.primary{font-weight:600;color:hsl(var(--oncolor-100));background-color:hsl(var(--accent-main-100));background-image:linear-gradient(\n      to right,\n      hsl(var(--accent-main-100)) 0%,\n      hsl(var(--accent-main-200) / 0.5) 50%,\n      hsl(var(--accent-main-200)) 100%\n    );background-size:200% 100%;background-position:0% 0%;border:0.5px solid hsl(var(--border-300) / 0.25);box-shadow:inset 0 0.5px 0px rgba(255, 255, 0, 0.15),\n      0 1px 1px rgba(0, 0, 0, 0.05);text-shadow:0 1px 2px rgb(0 0 0 / 10%);transition:all 150ms cubic-bezier(0.4, 0, 0.2, 1);\u0026:hover{background-position:100% 0%;background-image:linear-gradient(\n        to right,\n        hsl(var(--accent-main-200)) 0%,\n        hsl(var(--accent-main-200)) 100%\n      )}\u0026:active{background-color:hsl(var(--accent-main-000));box-shadow:inset 0 1px 6px rgba(0, 0, 0, 0.2);transform:scale(0.985)}}\u0026.flat{font-weight:500;color:hsl(var(--oncolor-100));background-color:hsl(var(--accent-main-100));transition:background-color 150ms;\u0026:hover{background-color:hsl(var(--accent-main-200))}}\u0026.secondary{font-weight:600;color:hsl(var(--text-100) / 0.9);background-image:radial-gradient(\n      ellipse at center,\n      hsl(var(--bg-500) / 0.1) 50%,\n      hsl(var(--bg-500) / 0.3) 100%\n    );border:0.5px solid hsl(var(--border-400));transition:color 150ms, background-color 150ms;\u0026:hover{color:hsl(var(--text-000));background-color:hsl(var(--bg-500) / 0.6)}\u0026:active{background-color:hsl(var(--bg-500) / 0.5)}}\u0026.outline{font-weight:600;color:hsl(var(--text-200));background-color:transparent;border:1.5px solid currentColor;transition:color 150ms, background-color 150ms;\u0026:hover{color:hsl(var(--text-100));background-color:hsl(var(--bg-400));border-color:hsl(var(--bg-400))}}\u0026.ghost{color:hsl(var(--text-200));border-color:transparent;transition:color 150ms, background-color 150ms;\u0026:hover{color:hsl(var(--text-100));background-color:hsl(var(--bg-500) / 0.4)}\u0026:active{background-color:hsl(var(--bg-400))}}\u0026.underline{opacity:0.8;text-decoration-line:none;text-underline-offset:3px;transition:all 150ms;\u0026:hover{opacity:1;text-decoration-line:underline}\u0026:active{transform:scale(0.985)}}\u0026.danger{font-weight:600;color:hsl(var(--oncolor-100));background-color:hsl(var(--danger-100));transition:background-color 150ms;\u0026:hover{background-color:hsl(var(--danger-200))}}}"},{"filePath":"style.css","content":"@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-Regular-Static.otf\") format(\"opentype\");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-RegularItalic-Static.otf\") format(\"opentype\");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-Medium-Static.otf\") format(\"opentype\");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-MediumItalic-Static.otf\") format(\"opentype\");font-weight:500;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-Semibold-Static.otf\") format(\"opentype\");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-SemiboldItalic-Static.otf\") format(\"opentype\");font-weight:600;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-Bold-Static.otf\") format(\"opentype\");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-BoldItalic-Static.otf\") format(\"opentype\");font-weight:700;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Serif Display\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Display-Regular-Static.otf\") format(\"opentype\");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif Display\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Display-RegularItalic-Static.otf\") format(\"opentype\");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Serif Display\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Display-Medium-Static.otf\") format(\"opentype\");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif Display\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Display-Semibold-Static.otf\") format(\"opentype\");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif Display\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Display-Bold-Static.otf\") format(\"opentype\");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-Regular-Static.otf\") format(\"opentype\");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-RegularItalic-Static.otf\") format(\"opentype\");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-Medium-Static.otf\") format(\"opentype\");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-MediumItalic-Static.otf\") format(\"opentype\");font-weight:500;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-Semibold-Static.otf\") format(\"opentype\");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-SemiboldItalic-Static.otf\") format(\"opentype\");font-weight:600;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-Bold-Static.otf\") format(\"opentype\");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-BoldItalic-Static.otf\") format(\"opentype\");font-weight:700;font-style:italic;font-display:swap}:root{--always-white: 0 0% 100%;--always-black: 0 0% 0%;--constant-book-cloth: 15 55% 80%;--constant-clay: 15 60% 85%;--constant-kraft: 25 40% 83%;--constant-manilla: 40 20% 92%;--constant-slate-000: 0 0% 100%;--constant-slate-050: 48 33.3% 97.1%;--constant-slate-100: 53 28.6% 94.5%;--constant-slate-150: 48 25% 92.2%;--constant-slate-200: 50 20.7% 88.6%;--constant-slate-250: 51 16.5% 84.5%;--constant-slate-300: 50 11.5% 79.6%;--constant-slate-350: 50 9% 73.7%;--constant-slate-400: 49 6.5% 66.9%;--constant-slate-450: 48 4.8% 59.2%;--constant-slate-500: 53 3.2% 51.4%;--constant-slate-550: 51 3.1% 43.7%;--constant-slate-600: 48 2.7% 35.9%;--constant-slate-650: 48 3.4% 29.2%;--constant-slate-700: 60 2.5% 23.3%;--constant-slate-750: 60 2.1% 18.4%;--constant-slate-800: 60 2.7% 14.5%;--constant-slate-850: 30 3.3% 11.8%;--constant-slate-900: 30 4% 9.8%;--constant-slate-950: 60 2.6% 7.6%;--constant-slate-1000: 60 3.4% 5.7%}:root:not(.dark){--accent-brand: 15 63.1% 59.6%;--accent-main-000: 15 55.6% 52.4%;--accent-main-100: 15 55.6% 52.4%;--accent-main-200: 15 63.1% 59.6%;--accent-main-900: 0 0% 0%;--accent-pro-000: 251 34.2% 33.3%;--accent-pro-100: 251 40% 45.1%;--accent-pro-200: 251 61% 72.2%;--accent-pro-900: 253 33.3% 91.8%;--accent-secondary-000: 210 73.7% 40.2%;--accent-secondary-100: 210 70.9% 51.6%;--accent-secondary-200: 210 70.9% 51.6%;--accent-secondary-900: 211 72% 90%;--bg-000: 0 0% 100%;--bg-100: 48 33.3% 97.1%;--bg-200: 53 28.6% 94.5%;--bg-300: 48 25% 92.2%;--bg-400: 50 20.7% 88.6%;--bg-500: 50 20.7% 88.6%;--border-100: 30 3.3% 11.8%;--border-200: 30 3.3% 11.8%;--border-300: 30 3.3% 11.8%;--border-400: 30 3.3% 11.8%;--danger-000: 0 61.4% 22.4%;--danger-100: 0 58.6% 34.1%;--danger-200: 0 58.6% 34.1%;--danger-900: 0 50% 95%;--oncolor-100: 0 0% 100%;--oncolor-200: 60 6.7% 97.1%;--oncolor-300: 60 6.7% 97.1%;--text-000: 60 2.6% 7.6%;--text-100: 60 2.6% 7.6%;--text-200: 60 2.5% 23.3%;--text-300: 60 2.5% 23.3%;--text-400: 51 3.1% 43.7%;--text-500: 51 3.1% 43.7%}:root.dark{--accent-brand: 15 63.1% 59.6%;--accent-main-000: 15 55.6% 52.4%;--accent-main-100: 15 63.1% 59.6%;--accent-main-200: 15 63.1% 59.6%;--accent-main-900: 0 0% 0%;--accent-pro-000: 251 84.6% 74.5%;--accent-pro-100: 251 40.2% 54.1%;--accent-pro-200: 251 40% 45.1%;--accent-pro-900: 250 25.3% 19.4%;--accent-secondary-000: 210 71.1% 62%;--accent-secondary-100: 210 70.9% 51.6%;--accent-secondary-200: 210 70.9% 51.6%;--accent-secondary-900: 210 55.9% 24.6%;--bg-000: 60 2.1% 18.4%;--bg-100: 60 2.7% 14.5%;--bg-200: 30 3.3% 11.8%;--bg-300: 60 2.6% 7.6%;--bg-400: 60 3.4% 5.7%;--bg-500: 60 3.4% 5.7%;--border-100: 51 16.5% 84.5%;--border-200: 51 16.5% 84.5%;--border-300: 51 16.5% 84.5%;--border-400: 51 16.5% 84.5%;--danger-000: 0 73.1% 66.5%;--danger-100: 0 58.6% 34.1%;--danger-200: 0 58.6% 34.1%;--danger-900: 0 23% 15.6%;--oncolor-100: 0 0% 100%;--oncolor-200: 60 6.7% 97.1%;--oncolor-300: 60 6.7% 97.1%;--text-000: 48 33.3% 97.1%;--text-100: 48 33.3% 97.1%;--text-200: 50 9% 73.7%;--text-300: 50 9% 73.7%;--text-400: 48 4.8% 59.2%;--text-500: 48 4.8% 59.2%}#home-header{font-family:\"Anthropic Sans\", system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-weight:400!important;font-size:50px;line-height:1.2;margin-bottom:1rem;color:--text-000;display:flex;align-items:baseline;justify-content:center;flex-wrap:nowrap}#localization-select-trigger>:has(img[src*=\"flags\"]){display:none}div[id^=\"localization-select-item\"]>:has(img[src*=\"flags\"]){display:none}@media (min-width: 768px){#home-header{justify-content:center}}.build-with{font-family:\"Anthropic Sans\", system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;letter-spacing:-0.02em}.claude-wordmark-wrapper{display:inline-flex;align-items:baseline;margin-left:10px}.claude-wordmark{height:40px;width:auto;position:relative}.dark #home-header{color:white}.description-text{color:black}.dark .description-text{color:white}.dark .claude-wordmark{filter:invert(1)}:root{--bg-color: #f0efea}.dark{--bg-color: #2b2b2b}body,input,#category-select,.dropdown-item,#table-of-contents{font-family:\"Anthropic Sans\", system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif}.eyebrow{font-family:\"Anthropic Sans\", system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;text-transform:uppercase;letter-spacing:0.02rem}#content-container{font-family:\"Anthropic Sans\", system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif}#content-container h1,#content-container h2,#content-container h3,#content-container h4,#content-container h5,#content-container h6{font-family:\"Anthropic Serif Display\", Georgia, \"Times New Roman\", Times, serif;font-weight:400;letter-spacing:0;word-spacing:0.1em}#content-container p{font-size:1rem;line-height:1.65rem}.font-extrabold{font-weight:600!important}.wide-table{width:100%;overflow-x:auto}.wide-table table{width:175%;margin-bottom:0}#prompt-library-container{margin:4rem auto;max-width:48rem;padding-left:1.25rem;padding-right:1.25rem}.prompt-library-title{font-size:24px;text-align:center;font-weight:700;color:#1f2937}.dark .prompt-library-title{color:#e5e7eb}.prompt-library-description{margin-top:1rem;text-align:center}.main-content{margin-bottom:10rem;max-width:64rem;margin-left:auto;margin-right:auto;padding-left:1.25rem;padding-right:1.25rem}.prompt-controllers{display:flex;gap:0.5rem}.prompt-search-container{position:relative;flex:1 1 0%}.prompt-search-icon-container{display:flex;position:absolute;top:0;bottom:0;left:0;align-items:center;padding-left:0.75rem}.prompt-search-icon{margin-left:0.25rem;margin-right:0.75rem;flex:none;width:1rem;height:1rem;background-color:#6b7280;mask-image:url(https://mintlify.b-cdn.net/v6.5.1/solid/magnifying-glass.svg);mask-repeat:no-repeat;mask-position:center center}input.prompt-search-bar{display:block;height:2.5rem;padding-left:2.5rem;border-radius:0.75rem;border-width:1px;background-color:#ffffff;width:100%;color:#111827;box-shadow:0 1px 2px 0 rgba(0, 0, 0, 0.05)}.dark input.prompt-search-bar{color:#ffffff;background-color:rgb(var(--background-dark));border-color:#d1d5db1a}input.prompt-search-bar:focus{outline-color:rgb(var(--primary))}.dark input.prompt-search-bar:focus{outline-color:rgb(var(--primary-light))}.dark .prompt-search-icon{background-color:#ffffff80}#category-select{padding-left:1rem;padding-right:2.5rem;height:2.5rem;display:flex;align-items:center;border-radius:0.75rem;border-width:1px;color:#111827;background-color:#ffffff;cursor:pointer;box-shadow:0 1px 2px 0 rgba(0, 0, 0, 0.05);white-space:nowrap}.dark #category-select{background-color:rgb(var(--background-dark));border-color:#d1d5db1a;color:#ffffff}#category-select:hover{background-color:#f9fafb}.dark #category-select:hover{background-color:#ffffff0d}#category-select:focus{outline-color:rgb(var(--primary))}.dark #category-select:focus{outline-color:rgb(var(--primary-light))}#categories-dropdown{top:calc(100% + 4px);padding:0.5rem 0.5rem;display:none;position:absolute;z-index:10;border-radius:0.75rem;border-width:1px;width:100%;color:#111827;background-color:#ffffff;box-shadow:0 1px 2px 0 rgba(0, 0, 0, 0.05)}.dark #categories-dropdown{background-color:rgb(var(--background-dark));border-color:#d1d5db1a;color:#ffffff}#categories-dropdown-clickout{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0}.dropdown-icon-container{display:flex;position:absolute;top:0;bottom:0;right:0;align-items:center;padding-right:0.25rem}.dropdown-icon{margin-left:0.25rem;margin-right:0.75rem;flex:none;width:0.75rem;height:0.75rem;background-color:#6b7280;mask-image:url(https://mintlify.b-cdn.net/v6.5.1/solid/caret-down.svg);mask-repeat:no-repeat;mask-position:center center}.dark .dropdown-icon{background-color:#ffffff80}#prompts-container{grid-template-columns:repeat(1, minmax(0, 1fr));gap:2rem}.dropdown-item{padding:0.25rem 0.5rem;border-radius:0.375rem;display:flex;align-items:center;cursor:pointer}.dropdown-item:hover{background-color:#f9fafb}.dark .dropdown-item:hover{background-color:#ffffff0d}.check-icon{mask-image:url(https://mintlify.b-cdn.net/v6.5.1/solid/check.svg);height:0.875rem;width:1rem;background-color:rgb(var(--primary-light));mask-repeat:no-repeat;mask-position:center center}.prompt-card{margin:-0.75rem;padding:0.75rem;display:flex;border-radius:1rem}.prompt-card:hover{background-color:#03071208}.dark .prompt-card:hover{background-color:#ffffff08}.prompt-icon-container{display:flex;flex:none;align-items:center;justify-content:center;margin-right:1.5rem;border-radius:0.75rem;height:4rem;width:4rem;background-color:#cb785c1a}.prompt-icon{height:1.5rem;width:1.5rem;background-color:rgb(var(--primary-light));mask-repeat:no-repeat;mask-position:center center}.prompt-title{color:rgb(31 41 55);font-weight:600}.dark .prompt-title{color:rgb(229 231 235)}.prompt-description{margin-top:0.25rem}#prompts-container{display:grid;margin-top:2.5rem}@media (min-width: 640px){#category-select{width:16rem}}@media (min-width: 1024px){#prompts-container{grid-template-columns:repeat(2, minmax(0, 1fr))}}.home-cards-custom{display:grid;grid-template-columns:repeat(3, 1fr);grid-template-rows:repeat(2, auto);gap:1.5rem}.home-cards-custom .card{background:transparent;border:0.5px solid hsl(var(--border-300));border-radius:12px;padding:0.25rem}@media (max-width: 1024px){.home-cards-custom{grid-template-columns:repeat(2, 1fr);grid-template-rows:repeat(3, auto)}}@media (max-width: 768px){.home-cards-custom{grid-template-columns:1fr;grid-template-rows:repeat(6, auto)}}.relative{position:relative}.flex-1{flex:1 1 0%}.mermaid{position:relative;background-color:#FDFDFB;background-image:linear-gradient(rgba(235, 219, 188, .25) 1px, transparent 1px), /* Secondary color #EBDBBC with low opacity */\n    linear-gradient(90deg, rgba(235, 219, 188, .25) 1px, transparent 1px),\n    linear-gradient(rgba(235, 219, 188, .1) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(235, 219, 188, .1) 1px, transparent 1px);background-size:20px 20px,\n    20px 20px,\n    4px 4px,\n    4px 4px;background-position:-1px -1px,\n    -1px -1px,\n    -1px -1px,\n    -1px -1px;padding:20px;border-radius:8px;border:1px solid rgba(235, 219, 188, .4);box-shadow:0 2px 4px rgba(64, 64, 62, 0.08)}.dark .mermaid{background-color:#1a1918;background-image:linear-gradient(rgba(212, 162, 127, .15) 1px, transparent 1px), /* Tertiary color #D4A27F with low opacity */\n    linear-gradient(90deg, rgba(212, 162, 127, .15) 1px, transparent 1px),\n    linear-gradient(rgba(212, 162, 127, .08) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(212, 162, 127, .08) 1px, transparent 1px);border:1px solid rgba(102, 102, 99, .5);box-shadow:0 2px 4px rgba(0, 0, 0, 0.2)}.digest-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem 1rem;padding:0.75rem 1rem;margin:1.5rem 0 2.5rem;border:1px solid hsl(var(--border-300) / 0.15);background:hsl(var(--bg-200));font-variant-numeric:tabular-nums;font-size:0.875rem;color:hsl(var(--text-400))}#content-container .digest-meta a{color:hsl(var(--accent-main-100));font-weight:500;text-decoration:none;border-bottom:none}#content-container .digest-meta a:hover{text-decoration:underline}.digest-feature{position:relative;margin:2.5rem 0;padding:1.875rem 1.875rem 1.625rem;background:radial-gradient(circle, hsl(var(--text-000) / 0.025) 1px, transparent 1px) 0 0 / 18px 18px,\n    linear-gradient(180deg, hsl(var(--constant-manilla) / 0.55), hsl(var(--constant-manilla) / 0.38));border:1px solid hsl(var(--border-300) / 0.12);box-shadow:inset 0 1px 0 hsl(var(--text-000) / 0.04),\n    0 1px 2px hsl(var(--always-black) / 0.04)}.digest-feature::before{content:\"\";position:absolute;inset:0 auto 0 0;width:4px;background:hsl(var(--accent-brand))}.dark .digest-feature{background:radial-gradient(circle, hsl(var(--text-000) / 0.02) 1px, transparent 1px) 0 0 / 18px 18px,\n    linear-gradient(180deg, hsl(var(--bg-000) / 0.75), hsl(var(--bg-000) / 0.5));border-color:hsl(var(--border-300) / 0.1);box-shadow:inset 0 1px 0 hsl(var(--text-000) / 0.03),\n    0 1px 2px hsl(var(--always-black) / 0.25)}.digest-feature>:first-child{margin-top:0}.digest-feature>:last-child{margin-bottom:0}.digest-feature-header{display:flex;align-items:center;flex-wrap:wrap;gap:0.625rem;margin:0 0 0.75rem}#content-container .digest-feature-title{font-family:\"Anthropic Serif Display\", Georgia, serif;font-size:1.75rem;line-height:1.15;font-weight:500;letter-spacing:-0.015em;color:hsl(var(--text-000));margin:0}#content-container .digest-feature-pill{font-family:ui-monospace, \"SF Mono\", Menlo, Consolas, monospace;font-size:0.75rem;line-height:1;letter-spacing:0.01em;padding:0.3rem 0.6rem;border-radius:999px;background:hsl(var(--accent-brand) / 0.12);color:hsl(var(--accent-main-000));border:1px solid hsl(var(--accent-brand) / 0.25);white-space:nowrap;transform:translateY(1px)}#content-container .digest-feature-lede{font-size:1.0625rem;line-height:1.65;color:hsl(var(--text-100));margin:0 0 1.25rem;max-width:none}#content-container .digest-feature-lede code{font-size:0.875em;padding:0.1em 0.35em}#content-container .digest-feature-try{font-size:0.875rem;color:hsl(var(--text-400));margin:1.25rem 0 0.5rem}#content-container .digest-feature .frame{margin:1rem 0;border-radius:0;padding:0}#content-container .digest-feature .frame>*{border-radius:0}#content-container .digest-feature pre,#content-container .digest-feature [class*=\"CodeBlock\"]{border-radius:0}#content-container .digest-feature-link{display:inline-flex;align-items:center;gap:0.35rem;font-size:0.875rem;font-weight:500;color:hsl(var(--accent-main-100));text-decoration:none;border-bottom:none;margin-top:0.75rem}#content-container .digest-feature-link::after{content:\"→\";transition:transform 120ms ease-out}#content-container .digest-feature-link:hover::after{transform:translateX(3px)}.digest-wins{margin:2.5rem 0;padding:1.5rem 1.75rem 1.25rem;background:hsl(var(--bg-200));border:1px solid hsl(var(--border-300) / 0.1)}.dark .digest-wins{background:hsl(var(--bg-200) / 0.6)}#content-container .digest-wins-title{font-family:\"Anthropic Serif Display\", Georgia, serif;font-size:1.25rem;font-weight:500;color:hsl(var(--text-000));margin:0 0 0.75rem}.digest-wins-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(16rem, 1fr));column-gap:2rem}#content-container .digest-wins-grid>div{position:relative;font-size:0.875rem;line-height:1.5;color:hsl(var(--text-300));padding:0.5rem 0 0.5rem 1.125rem;border-top:1px solid hsl(var(--border-300) / 0.06);margin:0}#content-container .digest-wins-grid>div::before{content:\"+\";position:absolute;left:0;top:0.5rem;font-family:ui-monospace, \"SF Mono\", Menlo, Consolas, monospace;font-size:0.8125rem;font-weight:600;color:hsl(var(--accent-brand))}#content-container .digest-wins-grid>div:first-child,#content-container .digest-wins-grid>div:nth-child(2){border-top:none;padding-top:0}#content-container .digest-wins-grid>div:first-child::before,#content-container .digest-wins-grid>div:nth-child(2)::before{top:0}#content-container .digest-wins-grid code{font-size:0.8125rem;padding:0.1em 0.3em}:root{--toc-wrapper-max: 92rem;--toc-wrapper-pad: 2rem;--toc-col: 19rem;--toc-side: 28rem;--toc-btn-size: 1.75rem}#toc-collapse-toggle{display:none;align-items:center;justify-content:center;position:fixed;top:10rem;right:calc(\n    max((100% - var(--toc-wrapper-max)) / 2, 0px) + var(--toc-wrapper-pad) +\n      var(--toc-col) - var(--toc-btn-size) - 0.35rem\n  );transition:right 200ms ease-out;z-index:30;width:var(--toc-btn-size);height:var(--toc-btn-size);border-r
+{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Entreprise","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Carrières","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Recherche","href":"https://www.anthropic.com/research"},{"label":"Actualités","href":"https://www.anthropic.com/news"},{"label":"Centre de confiance","href":"https://trust.anthropic.com/"},{"label":"Transparence","href":"https://www.anthropic.com/transparency"}]},{"header":"Aide et sécurité","items":[{"label":"Disponibilité","href":"https://www.anthropic.com/supported-countries"},{"label":"État du service","href":"https://status.anthropic.com/"},{"label":"Centre d'assistance","href":"https://support.claude.com/"}]},{"header":"Apprendre","items":[{"label":"Formations","href":"https://academy.claude.com/"},{"label":"Connecteurs MCP","href":"https://claude.com/partners/mcp"},{"label":"Témoignages clients","href":"https://www.claude.com/customers"},{"label":"Blog d'ingénierie","href":"https://www.anthropic.com/engineering"},{"label":"Événements","href":"https://www.anthropic.com/events"},{"label":"Propulsé par Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partenaires de services","href":"https://claude.com/partners/services"},{"label":"Programme pour les startups","href":"https://claude.com/programs/startups"}]},{"header":"Conditions et politiques","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de confidentialité","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de divulgation responsable","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Politique d'utilisation","href":"https://www.anthropic.com/legal/aup"},{"label":"Conditions commerciales","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Conditions grand public","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Ouvrir Claude Code","href":"https://claude.ai/code"}},"href":"fr/overview"},{"language":"de","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Unternehmen","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Jobs","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Forschung","href":"https://www.anthropic.com/research"},{"label":"Aktuelles","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparenz","href":"https://www.anthropic.com/transparency"}]},{"header":"Hilfe \u0026 Sicherheit","items":[{"label":"Verfügbarkeit","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Kundenservice","href":"https://support.claude.com/"}]},{"header":"Lernen","items":[{"label":"Kurse","href":"https://academy.claude.com/"},{"label":"MCP-Konnektoren","href":"https://claude.com/partners/mcp"},{"label":"Kundenberichte","href":"https://www.claude.com/customers"},{"label":"Engineering-Blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Servicepartner","href":"https://claude.com/partners/services"},{"label":"Startup-Programm","href":"https://claude.com/programs/startups"}]},{"header":"Bedingungen \u0026 Richtlinien","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Datenschutzrichtlinie","href":"https://www.anthropic.com/legal/privacy"},{"label":"Richtlinie zur verantwortungsvollen Offenlegung","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Nutzungsrichtlinie","href":"https://www.anthropic.com/legal/aup"},{"label":"AGB: Gewerblich","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"AGB: Verbraucher","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code öffnen","href":"https://claude.ai/code"}},"href":"de/overview"},{"language":"it","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Azienda","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Lavora con noi","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Ricerca","href":"https://www.anthropic.com/research"},{"label":"Notizie","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Trasparenza","href":"https://www.anthropic.com/transparency"}]},{"header":"Assistenza e sicurezza","items":[{"label":"Disponibilità","href":"https://www.anthropic.com/supported-countries"},{"label":"Stato del servizio","href":"https://status.anthropic.com/"},{"label":"Centro assistenza","href":"https://support.claude.com/"}]},{"header":"Formazione","items":[{"label":"Corsi","href":"https://academy.claude.com/"},{"label":"Connettori MCP","href":"https://claude.com/partners/mcp"},{"label":"Storie dei clienti","href":"https://www.claude.com/customers"},{"label":"Blog di ingegneria","href":"https://www.anthropic.com/engineering"},{"label":"Eventi","href":"https://www.anthropic.com/events"},{"label":"Basato su Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partner di servizio","href":"https://claude.com/partners/services"},{"label":"Programma per startup","href":"https://claude.com/programs/startups"}]},{"header":"Termini e politiche","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Informativa sulla privacy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politica di divulgazione responsabile","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Norme d'uso","href":"https://www.anthropic.com/legal/aup"},{"label":"Termini commerciali","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Termini per i consumatori","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Apri Claude Code","href":"https://claude.ai/code"}},"href":"it/overview"},{"language":"jp","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"企業","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"採用情報","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"研究","href":"https://www.anthropic.com/research"},{"label":"ニュース","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"透明性","href":"https://www.anthropic.com/transparency"}]},{"header":"ヘルプとセキュリティ","items":[{"label":"サポート対象国・地域","href":"https://www.anthropic.com/supported-countries"},{"label":"稼働状況","href":"https://status.anthropic.com/"},{"label":"サポートセンター","href":"https://support.claude.com/"}]},{"header":"学ぶ","items":[{"label":"コース","href":"https://academy.claude.com/"},{"label":"MCP コネクタ","href":"https://claude.com/partners/mcp"},{"label":"顧客事例","href":"https://www.claude.com/customers"},{"label":"エンジニアリングブログ","href":"https://www.anthropic.com/engineering"},{"label":"イベント","href":"https://www.anthropic.com/events"},{"label":"Claude を活用","href":"https://claude.com/partners/powered-by-claude"},{"label":"サービスパートナー","href":"https://claude.com/partners/services"},{"label":"スタートアップ向けプログラム","href":"https://claude.com/programs/startups"}]},{"header":"規約とポリシー","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"プライバシーポリシー","href":"https://www.anthropic.com/legal/privacy"},{"label":"責任ある開示ポリシー","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"利用ポリシー","href":"https://www.anthropic.com/legal/aup"},{"label":"利用規約：商用","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"利用規約：消費者","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code を開く","href":"https://claude.ai/code"}},"href":"ja/overview"},{"language":"es","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Empresa","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Trabaja con nosotros","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Investigación","href":"https://www.anthropic.com/research"},{"label":"Noticias","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparencia","href":"https://www.anthropic.com/transparency"}]},{"header":"Ayuda y seguridad","items":[{"label":"Disponibilidad","href":"https://www.anthropic.com/supported-countries"},{"label":"Estado","href":"https://status.anthropic.com/"},{"label":"Centro de soporte","href":"https://support.claude.com/"}]},{"header":"Aprender","items":[{"label":"Cursos","href":"https://academy.claude.com/"},{"label":"Conectores MCP","href":"https://claude.com/partners/mcp"},{"label":"Historias de clientes","href":"https://www.claude.com/customers"},{"label":"Blog de ingeniería","href":"https://www.anthropic.com/engineering"},{"label":"Eventos","href":"https://www.anthropic.com/events"},{"label":"Impulsado por Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Socios de servicio","href":"https://claude.com/partners/services"},{"label":"Programa para startups","href":"https://claude.com/programs/startups"}]},{"header":"Términos y políticas","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Política de privacidad","href":"https://www.anthropic.com/legal/privacy"},{"label":"Política de divulgación responsable","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Política de uso","href":"https://www.anthropic.com/legal/aup"},{"label":"Términos comerciales","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Términos para consumidores","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Abrir Claude Code","href":"https://claude.ai/code"}},"href":"es/overview"},{"language":"ko","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"회사","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"채용","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"연구","href":"https://www.anthropic.com/research"},{"label":"뉴스","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"투명성","href":"https://www.anthropic.com/transparency"}]},{"header":"고객 지원 및 보안","items":[{"label":"지원 국가 및 지역","href":"https://www.anthropic.com/supported-countries"},{"label":"서비스 상태","href":"https://status.anthropic.com/"},{"label":"고객 지원 센터","href":"https://support.claude.com/"}]},{"header":"학습","items":[{"label":"교육 과정","href":"https://academy.claude.com/"},{"label":"MCP 커넥터","href":"https://claude.com/partners/mcp"},{"label":"고객 사례","href":"https://www.claude.com/customers"},{"label":"엔지니어링 블로그","href":"https://www.anthropic.com/engineering"},{"label":"이벤트","href":"https://www.anthropic.com/events"},{"label":"Claude 기반","href":"https://claude.com/partners/powered-by-claude"},{"label":"서비스 파트너","href":"https://claude.com/partners/services"},{"label":"스타트업 프로그램","href":"https://claude.com/programs/startups"}]},{"header":"이용약관 및 정책","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"개인정보처리방침","href":"https://www.anthropic.com/legal/privacy"},{"label":"책임 있는 보안 취약점 공개 정책","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"사용 정책","href":"https://www.anthropic.com/legal/aup"},{"label":"상용 약관","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"소비자 약관","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code 열기","href":"https://claude.ai/code"}},"href":"ko/overview"},{"language":"zh-CN","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"公司","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"工作机会","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"研究","href":"https://www.anthropic.com/research"},{"label":"新闻","href":"https://www.anthropic.com/news"},{"label":"信任中心","href":"https://trust.anthropic.com/"},{"label":"透明度","href":"https://www.anthropic.com/transparency"}]},{"header":"帮助与安全","items":[{"label":"支持的国家/地区","href":"https://www.anthropic.com/supported-countries"},{"label":"服务状态","href":"https://status.anthropic.com/"},{"label":"帮助中心","href":"https://support.claude.com/"}]},{"header":"学习","items":[{"label":"课程","href":"https://academy.claude.com/"},{"label":"MCP 连接器","href":"https://claude.com/partners/mcp"},{"label":"客户案例","href":"https://www.claude.com/customers"},{"label":"工程博客","href":"https://www.anthropic.com/engineering"},{"label":"活动","href":"https://www.anthropic.com/events"},{"label":"由 Claude 驱动","href":"https://claude.com/partners/powered-by-claude"},{"label":"服务合作伙伴","href":"https://claude.com/partners/services"},{"label":"初创企业计划","href":"https://claude.com/programs/startups"}]},{"header":"条款与政策","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"隐私政策","href":"https://www.anthropic.com/legal/privacy"},{"label":"负责任披露政策","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"使用政策","href":"https://www.anthropic.com/legal/aup"},{"label":"商业服务条款","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"消费者服务条款","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"打开 Claude Code","href":"https://claude.ai/code"}},"href":"zh-CN/overview"},{"language":"zh-TW","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"公司","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"工作機會","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"研究","href":"https://www.anthropic.com/research"},{"label":"新聞","href":"https://www.anthropic.com/news"},{"label":"信任中心","href":"https://trust.anthropic.com/"},{"label":"透明度","href":"https://www.anthropic.com/transparency"}]},{"header":"說明與安全性","items":[{"label":"支援的國家/地區","href":"https://www.anthropic.com/supported-countries"},{"label":"服務狀態","href":"https://status.anthropic.com/"},{"label":"說明中心","href":"https://support.claude.com/"}]},{"header":"學習","items":[{"label":"課程","href":"https://academy.claude.com/"},{"label":"MCP 連接器","href":"https://claude.com/partners/mcp"},{"label":"客戶案例","href":"https://www.claude.com/customers"},{"label":"工程部落格","href":"https://www.anthropic.com/engineering"},{"label":"活動","href":"https://www.anthropic.com/events"},{"label":"由 Claude 驅動","href":"https://claude.com/partners/powered-by-claude"},{"label":"服務合作夥伴","href":"https://claude.com/partners/services"},{"label":"新創企業計畫","href":"https://claude.com/programs/startups"}]},{"header":"條款與政策","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"隱私權政策","href":"https://www.anthropic.com/legal/privacy"},{"label":"負責任揭露政策","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"使用政策","href":"https://www.anthropic.com/legal/aup"},{"label":"商業服務條款","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"消費者服務條款","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"開啟 Claude Code","href":"https://claude.ai/code"}},"href":"zh-TW/overview"},{"language":"ru","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Компания","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Вакансии","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Исследования","href":"https://www.anthropic.com/research"},{"label":"Новости","href":"https://www.anthropic.com/news"},{"label":"Центр доверия","href":"https://trust.anthropic.com/"},{"label":"Прозрачность","href":"https://www.anthropic.com/transparency"}]},{"header":"Помощь и безопасность","items":[{"label":"Поддерживаемые страны и регионы","href":"https://www.anthropic.com/supported-countries"},{"label":"Статус сервисов","href":"https://status.anthropic.com/"},{"label":"Центр поддержки","href":"https://support.claude.com/"}]},{"header":"Обучение","items":[{"label":"Курсы","href":"https://academy.claude.com/"},{"label":"MCP-коннекторы","href":"https://claude.com/partners/mcp"},{"label":"Истории клиентов","href":"https://www.claude.com/customers"},{"label":"Инженерный блог","href":"https://www.anthropic.com/engineering"},{"label":"Мероприятия","href":"https://www.anthropic.com/events"},{"label":"На базе Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Сервисные партнёры","href":"https://claude.com/partners/services"},{"label":"Программа для стартапов","href":"https://claude.com/programs/startups"}]},{"header":"Условия и политики","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Политика конфиденциальности","href":"https://www.anthropic.com/legal/privacy"},{"label":"Политика ответственного раскрытия информации","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Политика использования","href":"https://www.anthropic.com/legal/aup"},{"label":"Коммерческие условия обслуживания","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Условия для потребителей","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Открыть Claude Code","href":"https://claude.ai/code"}},"href":"ru/overview"},{"language":"id","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Perusahaan","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Karier","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Riset","href":"https://www.anthropic.com/research"},{"label":"Berita","href":"https://www.anthropic.com/news"},{"label":"Pusat kepercayaan","href":"https://trust.anthropic.com/"},{"label":"Transparansi","href":"https://www.anthropic.com/transparency"}]},{"header":"Bantuan dan keamanan","items":[{"label":"Negara dan wilayah yang didukung","href":"https://www.anthropic.com/supported-countries"},{"label":"Status layanan","href":"https://status.anthropic.com/"},{"label":"Pusat bantuan","href":"https://support.claude.com/"}]},{"header":"Belajar","items":[{"label":"Kursus","href":"https://academy.claude.com/"},{"label":"Konektor MCP","href":"https://claude.com/partners/mcp"},{"label":"Kisah pelanggan","href":"https://www.claude.com/customers"},{"label":"Blog engineering","href":"https://www.anthropic.com/engineering"},{"label":"Acara","href":"https://www.anthropic.com/events"},{"label":"Didukung oleh Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Mitra layanan","href":"https://claude.com/partners/services"},{"label":"Program startup","href":"https://claude.com/programs/startups"}]},{"header":"Ketentuan dan kebijakan","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Kebijakan privasi","href":"https://www.anthropic.com/legal/privacy"},{"label":"Kebijakan pengungkapan yang bertanggung jawab","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Kebijakan penggunaan","href":"https://www.anthropic.com/legal/aup"},{"label":"Ketentuan komersial","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Ketentuan konsumen","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Buka Claude Code","href":"https://claude.ai/code"}},"href":"id/overview"},{"language":"pt-BR","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Empresa","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Carreiras","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Pesquisa","href":"https://www.anthropic.com/research"},{"label":"Notícias","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparência","href":"https://www.anthropic.com/transparency"}]},{"header":"Ajuda e segurança","items":[{"label":"Disponibilidade","href":"https://www.anthropic.com/supported-countries"},{"label":"Status do serviço","href":"https://status.anthropic.com/"},{"label":"Centro de suporte","href":"https://support.claude.com/"}]},{"header":"Aprender","items":[{"label":"Cursos","href":"https://academy.claude.com/"},{"label":"Conectores MCP","href":"https://claude.com/partners/mcp"},{"label":"Histórias de clientes","href":"https://www.claude.com/customers"},{"label":"Blog de engenharia","href":"https://www.anthropic.com/engineering"},{"label":"Eventos","href":"https://www.anthropic.com/events"},{"label":"Com tecnologia Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Parceiros de serviços","href":"https://claude.com/partners/services"},{"label":"Programa para startups","href":"https://claude.com/programs/startups"}]},{"header":"Termos e políticas","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Política de privacidade","href":"https://www.anthropic.com/legal/privacy"},{"label":"Política de divulgação responsável","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Política de uso","href":"https://www.anthropic.com/legal/aup"},{"label":"Termos comerciais","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Termos do consumidor","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Abrir o Claude Code","href":"https://claude.ai/code"}},"href":"pt/overview"}]}},"deployment":{"deploymentMetadataValue":{"subdomain":"claude-code","hasAudioNarration":false,"actualSubdomain":"claude-code","customDomains":["code.claude.com"],"gitSource":{"type":"github","owner":"anthropics","repo":"claude-code-docs","deployBranch":"main","contentDirectory":"","isPrivate":true,"mountPath":"","label":"","_id":"6b10c2a09ffae5051c405973"},"feedback":{"thumbs":true,"agentFeedback":false},"entitlements":{"AI_CHAT":{"status":"ENABLED"},"REMOVE_BRANDING":{"status":"ENABLED"},"CONTEXTUAL_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"CODE_SNIPPET_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"WEB_MCP":{"status":"ENABLED"},"NARRATION":{"status":"ENABLED"}},"buildId":"6b284207060631a218b676fd","clientVersion":"0.0.4606","searchFilterCounts":[{"language":"de","tag":"Erste Schritte","count":71},{"language":"es","tag":"Primeros pasos","count":71},{"language":"fr","tag":"Premiers pas","count":71},{"language":"id","tag":"Memulai","count":71},{"language":"it","tag":"Per iniziare","count":71},{"language":"jp","tag":"はじめに","count":71},{"language":"ko","tag":"시작하기","count":71},{"language":"pt-BR","tag":"Primeiros passos","count":71},{"language":"ru","tag":"Начало работы","count":71},{"language":"zh-TW","tag":"快速入門","count":71},{"language":"en","tag":"Getting started","count":70},{"language":"zh-CN","tag":"快速入门","count":68},{"language":"en","tag":"Overview","count":62},{"language":"en","tag":"Agent SDK","count":60},{"language":"en","tag":"Plugins","count":56},{"language":"es","tag":"Configuración","count":41},{"language":"jp","tag":"設定","count":41},{"language":"zh-TW","tag":"設定","count":41},{"language":"en","tag":"Setup and access","count":40},{"language":"de","tag":"Konfiguration","count":38},{"language":"en","tag":"Configuration","count":38},{"language":"fr","tag":"Configuration","count":38},{"language":"id","tag":"Konfigurasi","count":38},{"language":"it","tag":"Configurazione","count":38},{"language":"ko","tag":"구성","count":38},{"language":"pt-BR","tag":"Configuração","count":38},{"language":"ru","tag":"Конфигурация","count":38},{"language":"zh-CN","tag":"配置","count":38},{"language":"de","tag":"Administration","count":37},{"language":"en","tag":"Settings","count":37},{"language":"en","tag":"Administration","count":37},{"language":"es","tag":"Administración","count":37},{"language":"fr","tag":"Administration","count":37},{"language":"id","tag":"Administrasi","count":37},{"language":"it","tag":"Amministrazione","count":37},{"language":"jp","tag":"管理","count":37},{"language":"ko","tag":"관리","count":37},{"language":"pt-BR","tag":"Administração","count":37},{"language":"ru","tag":"Администрирование","count":37},{"language":"zh-CN","tag":"管理","count":37},{"language":"zh-TW","tag":"管理","count":37},{"language":"de","tag":"Agent SDK","count":36},{"language":"es","tag":"Agent SDK","count":36},{"language":"id","tag":"Agent SDK","count":36},{"language":"it","tag":"Agent SDK","count":36},{"language":"jp","tag":"Agent SDK","count":36},{"language":"pt-BR","tag":"Agent SDK","count":36},{"language":"ru","tag":"Agent SDK","count":36},{"language":"zh-CN","tag":"Agent SDK","count":36},{"language":"zh-TW","tag":"Agent SDK","count":36},{"language":"de","tag":"Plugins","count":32},{"language":"es","tag":"Plugins","count":32},{"language":"fr","tag":"SDK Agent","count":32},{"language":"fr","tag":"Plugins","count":32},{"language":"id","tag":"Plugin","count":32},{"language":"it","tag":"Plugin","count":32},{"language":"jp","tag":"プラグイン","count":32},{"language":"ko","tag":"Agent SDK","count":32},{"language":"ko","tag":"플러그인","count":32},{"language":"pt-BR","tag":"Plugins","count":32},{"language":"ru","tag":"Плагины","count":32},{"language":"zh-CN","tag":"插件","count":32},{"language":"zh-TW","tag":"外掛","count":32},{"language":"de","tag":"Code-Review und Pull Requests","count":30},{"language":"es","tag":"Revisión de código y pull requests","count":30},{"language":"fr","tag":"Revue de code et pull requests","count":30},{"language":"id","tag":"Code review dan pull request","count":30},{"language":"it","tag":"Code review e pull request","count":30},{"language":"jp","tag":"コードレビューとプルリクエスト","count":30},{"language":"ko","tag":"코드 리뷰 및 풀 리퀘스트","count":30},{"language":"pt-BR","tag":"Revisão de código e pull requests","count":30},{"language":"ru","tag":"Код-ревью и pull request","count":30},{"language":"zh-CN","tag":"代码审查与 Pull Request","count":30},{"language":"zh-TW","tag":"程式碼審查與 pull request","count":30},{"language":"en","tag":"Code review and pull requests","count":29},{"language":"en","tag":"Reference","count":28},{"language":"de","tag":"Plattformen und Integrationen","count":25},{"language":"es","tag":"Plataformas e integraciones","count":25},{"language":"fr","tag":"Plateformes et intégrations","count":25},{"language":"id","tag":"Platform dan integrasi","count":25},{"language":"it","tag":"Piattaforme e integrazioni","count":25},{"language":"jp","tag":"プラットフォームと連携","count":25},{"language":"ko","tag":"플랫폼 및 통합","count":25},{"language":"pt-BR","tag":"Plataformas e integrações","count":25},{"language":"ru","tag":"Платформы и интеграции","count":25},{"language":"zh-CN","tag":"平台与集成","count":25},{"language":"zh-TW","tag":"平台與整合","count":25},{"language":"de","tag":"Mit Claude Code entwickeln","count":22},{"language":"es","tag":"Crea con Claude Code","count":22},{"language":"fr","tag":"Développer avec Claude Code","count":22},{"language":"id","tag":"Membangun dengan Claude Code","count":22},{"language":"it","tag":"Crea con Claude Code","count":22},{"language":"jp","tag":"Claude Code で構築","count":22},{"language":"ko","tag":"Claude Code로 만들기","count":22},{"language":"pt-BR","tag":"Desenvolva com Claude Code","count":22},{"language":"ru","tag":"Разработка с Claude Code","count":22},{"language":"zh-CN","tag":"使用 Claude Code 构建","count":22},{"language":"zh-TW","tag":"使用 Claude Code 打造","count":22},{"language":"de","tag":"Referenz","count":20},{"language":"es","tag":"Referencia","count":20},{"language":"fr","tag":"Référence","count":20},{"language":"id","tag":"Referensi","count":20},{"language":"it","tag":"Riferimento","count":20},{"language":"jp","tag":"リファレンス","count":20},{"language":"ko","tag":"레퍼런스","count":20},{"language":"pt-BR","tag":"Referência","count":20},{"language":"ru","tag":"Справочник","count":20},{"language":"zh-CN","tag":"参考","count":20},{"language":"de","tag":"Umgebungen","count":16},{"language":"es","tag":"Entornos","count":16},{"language":"fr","tag":"Environnements","count":16},{"language":"id","tag":"Lingkungan","count":16},{"language":"it","tag":"Ambienti","count":16},{"language":"jp","tag":"環境","count":16},{"language":"ko","tag":"환경","count":16},{"language":"pt-BR","tag":"Ambientes","count":16},{"language":"ru","tag":"Окружения","count":16},{"language":"zh-CN","tag":"环境","count":16},{"language":"zh-TW","tag":"環境","count":16},{"language":"zh-TW","tag":"部署","count":12}]},"assistantConfig":{"enableAskAiButton":false,"enableStarterQuestions":false,"enableAskAiSearchBar":true},"basePath":"/docs","hasChatPermissions":true,"hasWebMcpPermissions":true,"toggles":[{"name":"kill-isr","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"assistant-bash","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"chat-bucketing-batched","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-mintlify-slack","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-integrations-settings","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-pr-grouping","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"custom-prefix","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"analytics-v7","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"user-flows-analytics","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"no-publish-flow","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving-live","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"stripTemperatureMiddleware","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"support-platform-pylon-zendesk","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"instant-rollback","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications-server","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-fable","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"fixed-ai-action-pricing","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automation-resolve-merge-conflict","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"scoped-publishing","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"mintql","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"page-level-analytics","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"editor-version-history-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"billing-page-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"full-page-search","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"workspace-projects","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"fork-pr-previews","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"revalidation-jwt","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"hobby-abuse-scan","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"dashboard-inbox","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"turbopuffer-dual-write","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"approve-review-flow","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"editor-metadata","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"turbopuffer-serve","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"live-agents","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"screenshot-agent","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"starter-pricing","enabled":true,"variant":{"name":"treatment","enabled":true,"payload":{"type":"string","value":"treatment"},"feature_enabled":true},"impressionData":false},{"name":"llms-txt-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"dashboard-guests","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"docs-fs-sand
 
 ## Source (plugins-reference): https://docs.claude.com/en/docs/claude-code/plugins-reference
 
@@ -12671,11 +12733,9 @@ true
 ]
 }
 Environment variables
-Claude Code provides three path variables to plugin components. Reference them as
-${NAME}
-in the fields listed under
-Where each variable resolves
-, and read them as environment variables in the processes that receive them.
+To refer to a plugin’s files, its data, or the project, use these path variables in the
+fields that resolve them
+:
 Variable
 Resolves to
 Use it for
@@ -12698,15 +12758,18 @@ node_modules
 ${CLAUDE_PROJECT_DIR}
 The project root
 Project-local scripts and config files
+To keep files across updates, write them to the
+${CLAUDE_PLUGIN_DATA}
+directory, because the
 ${CLAUDE_PLUGIN_ROOT}
-changes when the plugin updates, so don’t write state there. For where the root moves and when the old directory is cleaned up, see the
-loading page
+path
+changes when the plugin updates
 .
 By default, Claude Code deletes the
 ${CLAUDE_PLUGIN_DATA}
-directory when you uninstall the plugin from the last place it’s installed. For
+directory when you uninstall the plugin’s only remaining installation. For
 --keep-data
-and the other cases where it stays, see
+and the other cases where it’s kept, see
 plugin uninstall
 .
 Where each variable resolves
@@ -13038,7 +13101,7 @@ claude plugin validate
 flags and output
 Troubleshoot plugins
 : validation messages with their fixes
-{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","href":"fr/overview"},{"language":"de","href":"de/overview"},{"language":"it","href":"it/overview"},{"language":"jp","href":"ja/overview"},{"language":"es","href":"es/overview"},{"language":"ko","href":"ko/overview"},{"language":"zh-CN","href":"zh-CN/overview"},{"language":"zh-TW","href":"zh-TW/overview"},{"language":"ru","href":"ru/overview"},{"language":"id","href":"id/overview"},{"language":"pt-BR","href":"pt/overview"}]}},"deployment":{"deploymentMetadataValue":{"subdomain":"claude-code","hasAudioNarration":false,"actualSubdomain":"claude-code","customDomains":["code.claude.com"],"gitSource":{"type":"github","owner":"anthropics","repo":"claude-code-docs","deployBranch":"main","contentDirectory":"","isPrivate":true,"mountPath":"","label":"","_id":"6b10c2a09ffae5051c405973"},"feedback":{"thumbs":true,"agentFeedback":false},"entitlements":{"AI_CHAT":{"status":"ENABLED"},"REMOVE_BRANDING":{"status":"ENABLED"},"CONTEXTUAL_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"CODE_SNIPPET_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"WEB_MCP":{"status":"ENABLED"},"NARRATION":{"status":"ENABLED"}},"buildId":"6b1ccf1f983cb9d2772f5ca6","clientVersion":"0.0.4540","searchFilterCounts":[{"language":"de","tag":"Erste Schritte","count":68},{"language":"es","tag":"Primeros pasos","count":68},{"language":"fr","tag":"Premiers pas","count":68},{"language":"id","tag":"Memulai","count":68},{"language":"it","tag":"Per iniziare","count":68},{"language":"jp","tag":"はじめに","count":68},{"language":"ko","tag":"시작하기","count":68},{"language":"pt-BR","tag":"Primeiros passos","count":68},{"language":"ru","tag":"Начало работы","count":68},{"language":"zh-TW","tag":"快速入門","count":68},{"language":"en","tag":"Getting started","count":67},{"language":"zh-CN","tag":"快速入门","count":65},{"language":"en","tag":"Agent SDK","count":60},{"language":"en","tag":"Overview","count":59},{"language":"en","tag":"Plugins","count":56},{"language":"en","tag":"Setup and access","count":41},{"language":"de","tag":"Administration","count":38},{"language":"en","tag":"Administration","count":38},{"language":"es","tag":"Administración","count":38},{"language":"fr","tag":"Administration","count":38},{"language":"id","tag":"Administrasi","count":38},{"language":"it","tag":"Amministrazione","count":38},{"language":"jp","tag":"管理","count":38},{"language":"ko","tag":"관리","count":38},{"language":"pt-BR","tag":"Administração","count":38},{"language":"ru","tag":"Администрирование","count":38},{"language":"zh-CN","tag":"管理","count":38},{"language":"zh-TW","tag":"管理","count":38},{"language":"de","tag":"Agent SDK","count":36},{"language":"es","tag":"Agent SDK","count":36},{"language":"id","tag":"Agent SDK","count":36},{"language":"it","tag":"Agent SDK","count":36},{"language":"jp","tag":"Agent SDK","count":36},{"language":"pt-BR","tag":"Agent SDK","count":36},{"language":"ru","tag":"Agent SDK","count":36},{"language":"zh-CN","tag":"Agent SDK","count":36},{"language":"zh-TW","tag":"Agent SDK","count":36},{"language":"es","tag":"Configuración","count":33},{"language":"jp","tag":"設定","count":33},{"language":"zh-TW","tag":"設定","count":33},{"language":"de","tag":"Plugins","count":32},{"language":"es","tag":"Plugins","count":32},{"language":"fr","tag":"SDK Agent","count":32},{"language":"fr","tag":"Plugins","count":32},{"language":"id","tag":"Plugin","count":32},{"language":"it","tag":"Plugin","count":32},{"language":"jp","tag":"プラグイン","count":32},{"language":"ko","tag":"Agent SDK","count":32},{"language":"ko","tag":"플러그인","count":32},{"language":"pt-BR","tag":"Plugins","count":32},{"language":"ru","tag":"Плагины","count":32},{"language":"zh-CN","tag":"插件","count":32},{"language":"zh-TW","tag":"外掛","count":32},{"language":"de","tag":"Konfiguration","count":30},{"language":"de","tag":"Code-Review und Pull Requests","count":30},{"language":"en","tag":"Configuration","count":30},{"language":"es","tag":"Revisión de código y pull requests","count":30},{"language":"fr","tag":"Configuration","count":30},{"language":"fr","tag":"Revue de code et pull requests","count":30},{"language":"id","tag":"Konfigurasi","count":30},{"language":"id","tag":"Code review dan pull request","count":30},{"language":"it","tag":"Configurazione","count":30},{"language":"it","tag":"Code review e pull request","count":30},{"language":"jp","tag":"コードレビューとプルリクエスト","count":30},{"language":"ko","tag":"구성","count":30},{"language":"ko","tag":"코드 리뷰 및 풀 리퀘스트","count":30},{"language":"pt-BR","tag":"Configuração","count":30},{"language":"pt-BR","tag":"Revisão de código e pull requests","count":30},{"language":"ru","tag":"Конфигурация","count":30},{"language":"ru","tag":"Код-ревью и pull request","count":30},{"language":"zh-CN","tag":"配置","count":30},{"language":"zh-CN","tag":"代码审查与 Pull Request","count":30},{"language":"zh-TW","tag":"程式碼審查與 pull request","count":30},{"language":"en","tag":"Settings","count":29},{"language":"en","tag":"Code review and pull requests","count":29},{"language":"en","tag":"Reference","count":28},{"language":"de","tag":"Mit Claude Code entwickeln","count":22},{"language":"de","tag":"Plattformen und Integrationen","count":22},{"language":"es","tag":"Crea con Claude Code","count":22},{"language":"es","tag":"Plataformas e integraciones","count":22},{"language":"fr","tag":"Développer avec Claude Code","count":22},{"language":"fr","tag":"Plateformes et intégrations","count":22},{"language":"id","tag":"Membangun dengan Claude Code","count":22},{"language":"id","tag":"Platform dan integrasi","count":22},{"language":"it","tag":"Crea con Claude Code","count":22},{"language":"it","tag":"Piattaforme e integrazioni","count":22},{"language":"jp","tag":"Claude Code で構築","count":22},{"language":"jp","tag":"プラットフォームと連携","count":22},{"language":"ko","tag":"Claude Code로 만들기","count":22},{"language":"ko","tag":"플랫폼 및 통합","count":22},{"language":"pt-BR","tag":"Desenvolva com Claude Code","count":22},{"language":"pt-BR","tag":"Plataformas e integrações","count":22},{"language":"ru","tag":"Разработка с Claude Code","count":22},{"language":"ru","tag":"Платформы и интеграции","count":22},{"language":"zh-CN","tag":"使用 Claude Code 构建","count":22},{"language":"zh-CN","tag":"平台与集成","count":22},{"language":"zh-TW","tag":"使用 Claude Code 打造","count":22},{"language":"zh-TW","tag":"平台與整合","count":22},{"language":"de","tag":"Referenz","count":20},{"language":"es","tag":"Referencia","count":20},{"language":"fr","tag":"Référence","count":20},{"language":"id","tag":"Referensi","count":20},{"language":"it","tag":"Riferimento","count":20},{"language":"jp","tag":"リファレンス","count":20},{"language":"ko","tag":"레퍼런스","count":20},{"language":"pt-BR","tag":"Referência","count":20},{"language":"ru","tag":"Справочник","count":20},{"language":"zh-CN","tag":"参考","count":20},{"language":"de","tag":"Bereitstellung","count":12},{"language":"es","tag":"Despliegue","count":12},{"language":"fr","tag":"Déploiement","count":12},{"language":"id","tag":"Deployment","count":12},{"language":"it","tag":"Distribuzione","count":12},{"language":"jp","tag":"デプロイ","count":12},{"language":"ko","tag":"배포","count":12},{"language":"pt-BR","tag":"Implantação","count":12},{"language":"ru","tag":"Развёртывание","count":12},{"language":"zh-CN","tag":"部署","count":12},{"language":"zh-TW","tag":"部署","count":12},{"language":"zh-TW","tag":"參考","count":11}]},"assistantConfig":{"enableAskAiButton":false,"enableStarterQuestions":false,"enableAskAiSearchBar":true},"basePath":"/docs","hasChatPermissions":true,"hasWebMcpPermissions":true,"toggles":[{"name":"kill-isr","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"assistant-bash","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"chat-bucketing-batched","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-mintlify-slack","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-integrations-settings","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-pr-grouping","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"custom-prefix","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"analytics-v7","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"user-flows-analytics","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"no-publish-flow","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving-live","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"stripTemperatureMiddleware","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"support-platform-pylon-zendesk","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"instant-rollback","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications-server","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-fable","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"fixed-ai-action-pricing","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automation-resolve-merge-conflict","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"scoped-publishing","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"mintql","enabled":true,"vari
+{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Entreprise","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Carrières","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Recherche","href":"https://www.anthropic.com/research"},{"label":"Actualités","href":"https://www.anthropic.com/news"},{"label":"Centre de confiance","href":"https://trust.anthropic.com/"},{"label":"Transparence","href":"https://www.anthropic.com/transparency"}]},{"header":"Aide et sécurité","items":[{"label":"Disponibilité","href":"https://www.anthropic.com/supported-countries"},{"label":"État du service","href":"https://status.anthropic.com/"},{"label":"Centre d'assistance","href":"https://support.claude.com/"}]},{"header":"Apprendre","items":[{"label":"Formations","href":"https://academy.claude.com/"},{"label":"Connecteurs MCP","href":"https://claude.com/partners/mcp"},{"label":"Témoignages clients","href":"https://www.claude.com/customers"},{"label":"Blog d'ingénierie","href":"https://www.anthropic.com/engineering"},{"label":"Événements","href":"https://www.anthropic.com/events"},{"label":"Propulsé par Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partenaires de services","href":"https://claude.com/partners/services"},{"label":"Programme pour les startups","href":"https://claude.com/programs/startups"}]},{"header":"Conditions et politiques","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de confidentialité","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de divulgation responsable","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Politique d'utilisation","href":"https://www.anthropic.com/legal/aup"},{"label":"Conditions commerciales","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Conditions grand public","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Ouvrir Claude Code","href":"https://claude.ai/code"}},"href":"fr/overview"},{"language":"de","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Unternehmen","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Jobs","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Forschung","href":"https://www.anthropic.com/research"},{"label":"Aktuelles","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparenz","href":"https://www.anthropic.com/transparency"}]},{"header":"Hilfe \u0026 Sicherheit","items":[{"label":"Verfügbarkeit","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Kundenservice","href":"https://support.claude.com/"}]},{"header":"Lernen","items":[{"label":"Kurse","href":"https://academy.claude.com/"},{"label":"MCP-Konnektoren","href":"https://claude.com/partners/mcp"},{"label":"Kundenberichte","href":"https://www.claude.com/customers"},{"label":"Engineering-Blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Servicepartner","href":"https://claude.com/partners/services"},{"label":"Startup-Programm","href":"https://claude.com/programs/startups"}]},{"header":"Bedingungen \u0026 Richtlinien","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Datenschutzrichtlinie","href":"https://www.anthropic.com/legal/privacy"},{"label":"Richtlinie zur verantwortungsvollen Offenlegung","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Nutzungsrichtlinie","href":"https://www.anthropic.com/legal/aup"},{"label":"AGB: Gewerblich","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"AGB: Verbraucher","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code öffnen","href":"https://claude.ai/code"}},"href":"de/overview"},{"language":"it","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Azienda","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Lavora con noi","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Ricerca","href":"https://www.anthropic.com/research"},{"label":"Notizie","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Trasparenza","href":"https://www.anthropic.com/transparency"}]},{"header":"Assistenza e sicurezza","items":[{"label":"Disponibilità","href":"https://www.anthropic.com/supported-countries"},{"label":"Stato del servizio","href":"https://status.anthropic.com/"},{"label":"Centro assistenza","href":"https://support.claude.com/"}]},{"header":"Formazione","items":[{"label":"Corsi","href":"https://academy.claude.com/"},{"label":"Connettori MCP","href":"https://claude.com/partners/mcp"},{"label":"Storie dei clienti","href":"https://www.claude.com/customers"},{"label":"Blog di ingegneria","href":"https://www.anthropic.com/engineering"},{"label":"Eventi","href":"https://www.anthropic.com/events"},{"label":"Basato su Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partner di servizio","href":"https://claude.com/partners/services"},{"label":"Programma per startup","href":"https://claude.com/programs/startups"}]},{"header":"Termini e politiche","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Informativa sulla privacy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politica di divulgazione responsabile","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Norme d'uso","href":"https://www.anthropic.com/legal/aup"},{"label":"Termini commerciali","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Termini per i consumatori","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Apri Claude Code","href":"https://claude.ai/code"}},"href":"it/overview"},{"language":"jp","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"企業","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"採用情報","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"研究","href":"https://www.anthropic.com/research"},{"label":"ニュース","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"透明性","href":"https://www.anthropic.com/transparency"}]},{"header":"ヘルプとセキュリティ","items":[{"label":"サポート対象国・地域","href":"https://www.anthropic.com/supported-countries"},{"label":"稼働状況","href":"https://status.anthropic.com/"},{"label":"サポートセンター","href":"https://support.claude.com/"}]},{"header":"学ぶ","items":[{"label":"コース","href":"https://academy.claude.com/"},{"label":"MCP コネクタ","href":"https://claude.com/partners/mcp"},{"label":"顧客事例","href":"https://www.claude.com/customers"},{"label":"エンジニアリングブログ","href":"https://www.anthropic.com/engineering"},{"label":"イベント","href":"https://www.anthropic.com/events"},{"label":"Claude を活用","href":"https://claude.com/partners/powered-by-claude"},{"label":"サービスパートナー","href":"https://claude.com/partners/services"},{"label":"スタートアップ向けプログラム","href":"https://claude.com/programs/startups"}]},{"header":"規約とポリシー","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"プライバシーポリシー","href":"https://www.anthropic.com/legal/privacy"},{"label":"責任ある開示ポリシー","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"利用ポリシー","href":"https://www.anthropic.com/legal/aup"},{"label":"利用規約：商用","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"利用規約：消費者","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code を開く","href":"https://claude.ai/code"}},"href":"ja/overview"},{"language":"es","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Empresa","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Trabaja con nosotros","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Investigación","href":"https://www.anthropic.com/research"},{"label":"Noticias","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparencia","href":"https://www.anthropic.com/transparency"}]},{"header":"Ayuda y seguridad","items":[{"label":"Disponibilidad","href":"https://www.anthropic.com/supported-countries"},{"label":"Estado","href":"https://status.anthropic.com/"},{"label":"Centro de soporte","href":"https://support.claude.com/"}]},{"header":"Aprender","items":[{"label":"Cursos","href":"https://academy.claude.com/"},{"label":"Conectores MCP","href":"https://claude.com/partners/mcp"},{"label":"Historias de clientes","href":"https://www.claude.com/customers"},{"label":"Blog de ingeniería","href":"https://www.anthropic.com/engineering"},{"label":"Eventos","href":"https://www.anthropic.com/events"},{"label":"Impulsado por Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Socios de servicio","href":"https://claude.com/partners/services"},{"label":"Programa para startups","href":"https://claude.com/programs/startups"}]},{"header":"Términos y políticas","items":[{"label":"Privacy c
 
 ## Source (output-styles): https://docs.claude.com/en/docs/claude-code/output-styles
 
@@ -13378,7 +13441,7 @@ Plugins
 : package and distribute output styles alongside skills, hooks, and agents
 Debug your configuration
 : diagnose why an output style isn’t taking effect
-{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","href":"fr/overview"},{"language":"de","href":"de/overview"},{"language":"it","href":"it/overview"},{"language":"jp","href":"ja/overview"},{"language":"es","href":"es/overview"},{"language":"ko","href":"ko/overview"},{"language":"zh-CN","href":"zh-CN/overview"},{"language":"zh-TW","href":"zh-TW/overview"},{"language":"ru","href":"ru/overview"},{"language":"id","href":"id/overview"},{"language":"pt-BR","href":"pt/overview"}]}},"deployment":{"deploymentMetadataValue":{"subdomain":"claude-code","hasAudioNarration":false,"actualSubdomain":"claude-code","customDomains":["code.claude.com"],"gitSource":{"type":"github","owner":"anthropics","repo":"claude-code-docs","deployBranch":"main","contentDirectory":"","isPrivate":true,"mountPath":"","label":"","_id":"6b10c2a09ffae5051c405973"},"feedback":{"thumbs":true,"agentFeedback":false},"entitlements":{"AI_CHAT":{"status":"ENABLED"},"REMOVE_BRANDING":{"status":"ENABLED"},"CONTEXTUAL_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"CODE_SNIPPET_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"WEB_MCP":{"status":"ENABLED"},"NARRATION":{"status":"ENABLED"}},"buildId":"6b1ccf1f983cb9d2772f5ca6","clientVersion":"0.0.4540","searchFilterCounts":[{"language":"de","tag":"Erste Schritte","count":68},{"language":"es","tag":"Primeros pasos","count":68},{"language":"fr","tag":"Premiers pas","count":68},{"language":"id","tag":"Memulai","count":68},{"language":"it","tag":"Per iniziare","count":68},{"language":"jp","tag":"はじめに","count":68},{"language":"ko","tag":"시작하기","count":68},{"language":"pt-BR","tag":"Primeiros passos","count":68},{"language":"ru","tag":"Начало работы","count":68},{"language":"zh-TW","tag":"快速入門","count":68},{"language":"en","tag":"Getting started","count":67},{"language":"zh-CN","tag":"快速入门","count":65},{"language":"en","tag":"Agent SDK","count":60},{"language":"en","tag":"Overview","count":59},{"language":"en","tag":"Plugins","count":56},{"language":"en","tag":"Setup and access","count":41},{"language":"de","tag":"Administration","count":38},{"language":"en","tag":"Administration","count":38},{"language":"es","tag":"Administración","count":38},{"language":"fr","tag":"Administration","count":38},{"language":"id","tag":"Administrasi","count":38},{"language":"it","tag":"Amministrazione","count":38},{"language":"jp","tag":"管理","count":38},{"language":"ko","tag":"관리","count":38},{"language":"pt-BR","tag":"Administração","count":38},{"language":"ru","tag":"Администрирование","count":38},{"language":"zh-CN","tag":"管理","count":38},{"language":"zh-TW","tag":"管理","count":38},{"language":"de","tag":"Agent SDK","count":36},{"language":"es","tag":"Agent SDK","count":36},{"language":"id","tag":"Agent SDK","count":36},{"language":"it","tag":"Agent SDK","count":36},{"language":"jp","tag":"Agent SDK","count":36},{"language":"pt-BR","tag":"Agent SDK","count":36},{"language":"ru","tag":"Agent SDK","count":36},{"language":"zh-CN","tag":"Agent SDK","count":36},{"language":"zh-TW","tag":"Agent SDK","count":36},{"language":"es","tag":"Configuración","count":33},{"language":"jp","tag":"設定","count":33},{"language":"zh-TW","tag":"設定","count":33},{"language":"de","tag":"Plugins","count":32},{"language":"es","tag":"Plugins","count":32},{"language":"fr","tag":"SDK Agent","count":32},{"language":"fr","tag":"Plugins","count":32},{"language":"id","tag":"Plugin","count":32},{"language":"it","tag":"Plugin","count":32},{"language":"jp","tag":"プラグイン","count":32},{"language":"ko","tag":"Agent SDK","count":32},{"language":"ko","tag":"플러그인","count":32},{"language":"pt-BR","tag":"Plugins","count":32},{"language":"ru","tag":"Плагины","count":32},{"language":"zh-CN","tag":"插件","count":32},{"language":"zh-TW","tag":"外掛","count":32},{"language":"de","tag":"Konfiguration","count":30},{"language":"de","tag":"Code-Review und Pull Requests","count":30},{"language":"en","tag":"Configuration","count":30},{"language":"es","tag":"Revisión de código y pull requests","count":30},{"language":"fr","tag":"Configuration","count":30},{"language":"fr","tag":"Revue de code et pull requests","count":30},{"language":"id","tag":"Konfigurasi","count":30},{"language":"id","tag":"Code review dan pull request","count":30},{"language":"it","tag":"Configurazione","count":30},{"language":"it","tag":"Code review e pull request","count":30},{"language":"jp","tag":"コードレビューとプルリクエスト","count":30},{"language":"ko","tag":"구성","count":30},{"language":"ko","tag":"코드 리뷰 및 풀 리퀘스트","count":30},{"language":"pt-BR","tag":"Configuração","count":30},{"language":"pt-BR","tag":"Revisão de código e pull requests","count":30},{"language":"ru","tag":"Конфигурация","count":30},{"language":"ru","tag":"Код-ревью и pull request","count":30},{"language":"zh-CN","tag":"配置","count":30},{"language":"zh-CN","tag":"代码审查与 Pull Request","count":30},{"language":"zh-TW","tag":"程式碼審查與 pull request","count":30},{"language":"en","tag":"Settings","count":29},{"language":"en","tag":"Code review and pull requests","count":29},{"language":"en","tag":"Reference","count":28},{"language":"de","tag":"Mit Claude Code entwickeln","count":22},{"language":"de","tag":"Plattformen und Integrationen","count":22},{"language":"es","tag":"Crea con Claude Code","count":22},{"language":"es","tag":"Plataformas e integraciones","count":22},{"language":"fr","tag":"Développer avec Claude Code","count":22},{"language":"fr","tag":"Plateformes et intégrations","count":22},{"language":"id","tag":"Membangun dengan Claude Code","count":22},{"language":"id","tag":"Platform dan integrasi","count":22},{"language":"it","tag":"Crea con Claude Code","count":22},{"language":"it","tag":"Piattaforme e integrazioni","count":22},{"language":"jp","tag":"Claude Code で構築","count":22},{"language":"jp","tag":"プラットフォームと連携","count":22},{"language":"ko","tag":"Claude Code로 만들기","count":22},{"language":"ko","tag":"플랫폼 및 통합","count":22},{"language":"pt-BR","tag":"Desenvolva com Claude Code","count":22},{"language":"pt-BR","tag":"Plataformas e integrações","count":22},{"language":"ru","tag":"Разработка с Claude Code","count":22},{"language":"ru","tag":"Платформы и интеграции","count":22},{"language":"zh-CN","tag":"使用 Claude Code 构建","count":22},{"language":"zh-CN","tag":"平台与集成","count":22},{"language":"zh-TW","tag":"使用 Claude Code 打造","count":22},{"language":"zh-TW","tag":"平台與整合","count":22},{"language":"de","tag":"Referenz","count":20},{"language":"es","tag":"Referencia","count":20},{"language":"fr","tag":"Référence","count":20},{"language":"id","tag":"Referensi","count":20},{"language":"it","tag":"Riferimento","count":20},{"language":"jp","tag":"リファレンス","count":20},{"language":"ko","tag":"레퍼런스","count":20},{"language":"pt-BR","tag":"Referência","count":20},{"language":"ru","tag":"Справочник","count":20},{"language":"zh-CN","tag":"参考","count":20},{"language":"de","tag":"Bereitstellung","count":12},{"language":"es","tag":"Despliegue","count":12},{"language":"fr","tag":"Déploiement","count":12},{"language":"id","tag":"Deployment","count":12},{"language":"it","tag":"Distribuzione","count":12},{"language":"jp","tag":"デプロイ","count":12},{"language":"ko","tag":"배포","count":12},{"language":"pt-BR","tag":"Implantação","count":12},{"language":"ru","tag":"Развёртывание","count":12},{"language":"zh-CN","tag":"部署","count":12},{"language":"zh-TW","tag":"部署","count":12},{"language":"zh-TW","tag":"參考","count":11}]},"assistantConfig":{"enableAskAiButton":false,"enableStarterQuestions":false,"enableAskAiSearchBar":true},"basePath":"/docs","hasChatPermissions":true,"hasWebMcpPermissions":true,"toggles":[{"name":"kill-isr","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"assistant-bash","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"chat-bucketing-batched","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-mintlify-slack","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-integrations-settings","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-pr-grouping","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"custom-prefix","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"analytics-v7","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"user-flows-analytics","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"no-publish-flow","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving-live","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"stripTemperatureMiddleware","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"support-platform-pylon-zendesk","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"snapshot-serving","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"instant-rollback","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications-server","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"granular-notifications","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-fable","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"fixed-ai-action-pricing","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automation-resolve-merge-conflict","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"scoped-publishing","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"mintql","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"page-level-analytics","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"editor-version-history-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"billing-page-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"full-page-search","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"workspace-projects","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"fork-pr-previews","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"revalidation-jwt","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"hobby-abuse-scan","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"dashboard-inbox","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"turbopuffer-dual-write","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"approve-review-flow","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"editor-metadata","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"turbopuffer-serve","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"live-agents","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"screenshot-agent","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"auth-vite-slash-docs-origin","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"starter-pricing","enabled":true,"variant":{"name":"treatment","enabled":true,"payload":{"type":"string","value":"treatment"},"feature_enabled":true},"impressionData":false},{"name":"llms-txt-v2","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"auth-vite-origin","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"dashboard-guests","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"docs-fs-sandbox-scan","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"azure-byok","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"indexing-partners","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false}],"starterQuestions":[],"googleFontsInlined":false},"customCss":[{"filePath":"button.css","content":".btn{position:relative;display:inline-flex;gap:0.5rem;align-items:center;justify-content:center;flex-shrink:0;min-width:5rem;height:2.25rem;padding:0.5rem 1rem;white-space:nowrap;font-family:Styrene;font-weight:600;border-radius:0.5rem;\u0026:active{transform:scale(0.985)}\u0026.size-xs{height:1.75rem;min-width:3.5rem;padding:0 0.5rem;border-radius:0.25rem;font-size:0.75rem;gap:0.25rem}\u0026.size-sm{height:2rem;min-width:4rem;padding:0 0.75rem;border-radius:0.375rem;font-size:0.75rem}\u0026.size-lg{height:2.75rem;min-width:6rem;padding:0 1.25rem;border-radius:0.6rem}\u0026:disabled{pointer-events:none;opacity:0.5;box-shadow:none}\u0026:focus-visible{outline:none;--tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow)}\u0026.primary{font-weight:600;color:hsl(var(--oncolor-100));background-color:hsl(var(--accent-main-100));background-image:linear-gradient(\n      to right,\n      hsl(var(--accent-main-100)) 0%,\n      hsl(var(--accent-main-200) / 0.5) 50%,\n      hsl(var(--accent-main-200)) 100%\n    );background-size:200% 100%;background-position:0% 0%;border:0.5px solid hsl(var(--border-300) / 0.25);box-shadow:inset 0 0.5px 0px rgba(255, 255, 0, 0.15),\n      0 1px 1px rgba(0, 0, 0, 0.05);text-shadow:0 1px 2px rgb(0 0 0 / 10%);transition:all 150ms cubic-bezier(0.4, 0, 0.2, 1);\u0026:hover{background-position:100% 0%;background-image:linear-gradient(\n        to right,\n        hsl(var(--accent-main-200)) 0%,\n        hsl(var(--accent-main-200)) 100%\n      )}\u0026:active{background-color:hsl(var(--accent-main-000));box-shadow:inset 0 1px 6px rgba(0, 0, 0, 0.2);transform:scale(0.985)}}\u0026.flat{font-weight:500;color:hsl(var(--oncolor-100));background-color:hsl(var(--accent-main-100));transition:background-color 150ms;\u0026:hover{background-color:hsl(var(--accent-main-200))}}\u0026.secondary{font-weight:600;color:hsl(var(--text-100) / 0.9);background-image:radial-gradient(\n      ellipse at center,\n      hsl(var(--bg-500) / 0.1) 50%,\n      hsl(var(--bg-500) / 0.3) 100%\n    );border:0.5px solid hsl(var(--border-400));transition:color 150ms, background-color 150ms;\u0026:hover{color:hsl(var(--text-000));background-color:hsl(var(--bg-500) / 0.6)}\u0026:active{background-color:hsl(var(--bg-500) / 0.5)}}\u0026.outline{font-weight:600;color:hsl(var(--text-200));background-color:transparent;border:1.5px solid currentColor;transition:color 150ms, background-color 150ms;\u0026:hover{color:hsl(var(--text-100));background-color:hsl(var(--bg-400));border-color:hsl(var(--bg-400))}}\u0026.ghost{color:hsl(var(--text-200));border-color:transparent;transition:color 150ms, background-color 150ms;\u0026:hover{color:hsl(var(--text-100));background-color:hsl(var(--bg-500) / 0.4)}\u0026:active{background-color:hsl(var(--bg-400))}}\u0026.underline{opacity:0.8;text-decoration-line:none;text-underline-offset:3px;transition:all 150ms;\u0026:hover{opacity:1;text-decoration-line:underline}\u0026:active{transform:scale(0.985)}}\u0026.danger{font-weight:600;color:hsl(var(--oncolor-100));background-color:hsl(var(--danger-100));transition:background-color 150ms;\u0026:hover{background-color:hsl(var(--danger-200))}}}"},{"filePath":"style.css","content":"@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-Regular-Static.otf\") format(\"opentype\");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-RegularItalic-Static.otf\") format(\"opentype\");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-Medium-Static.otf\") format(\"opentype\");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-MediumItalic-Static.otf\") format(\"opentype\");font-weight:500;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-Semibold-Static.otf\") format(\"opentype\");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-SemiboldItalic-Static.otf\") format(\"opentype\");font-weight:600;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-Bold-Static.otf\") format(\"opentype\");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Sans\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSans-Text-BoldItalic-Static.otf\") format(\"opentype\");font-weight:700;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Serif Display\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Display-Regular-Static.otf\") format(\"opentype\");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif Display\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Display-RegularItalic-Static.otf\") format(\"opentype\");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Serif Display\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Display-Medium-Static.otf\") format(\"opentype\");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif Display\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Display-Semibold-Static.otf\") format(\"opentype\");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif Display\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Display-Bold-Static.otf\") format(\"opentype\");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-Regular-Static.otf\") format(\"opentype\");font-weight:400;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-RegularItalic-Static.otf\") format(\"opentype\");font-weight:400;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-Medium-Static.otf\") format(\"opentype\");font-weight:500;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-MediumItalic-Static.otf\") format(\"opentype\");font-weight:500;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-Semibold-Static.otf\") format(\"opentype\");font-weight:600;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-SemiboldItalic-Static.otf\") format(\"opentype\");font-weight:600;font-style:italic;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-Bold-Static.otf\") format(\"opentype\");font-weight:700;font-style:normal;font-display:swap}@font-face{font-family:\"Anthropic Serif\";src:url(\"https://assets.claude.ai/Fonts/AnthropicSerif-Text-BoldItalic-Static.otf\") format(\"opentype\");font-weight:700;font-style:italic;font-display:swap}:root{--always-white: 0 0% 100%;--always-black: 0 0% 0%;--constant-book-cloth: 15 55% 80%;--constant-clay: 15 60% 85%;--constant-kraft: 25 40% 83%;--constant-manilla: 40 20% 92%;--constant-slate-000: 0 0% 100%;--constant-slate-050: 48 33.3% 97.1%;--constant-slate-100: 53 28.6% 94.5%;--constant-slate-150: 48 25% 92.2%;--constant-slate-200: 50 20.7% 88.6%;--constant-slate-250: 51 16.5% 84.5%;--constant-slate-300: 50 11.5% 79.6%;--constant-slate-350: 50 9% 73.7%;--constant-slate-400: 49 6.5% 66.9%;--constant-slate-450: 48 4.8% 59.2%;--constant-slate-500: 53 3.2% 51.4%;--constant-slate-550: 51 3.1% 43.7%;--constant-slate-600: 48 2.7% 35.9%;--constant-slate-650: 48 3.4% 29.2%;--constant-slate-700: 60 2.5% 23.3%;--constant-slate-750: 60 2.1% 18.4%;--constant-slate-800: 60 2.7% 14.5%;--constant-slate-850: 30 3.3% 11.8%;--constant-slate-900: 30 4% 9.8%;--constant-slate-950: 60 2.6% 7.6%;--constant-slate-1000: 60 3.4% 5.7%}:root:not(.dark){--accent-brand: 15 63.1% 59.6%;--accent-main-000: 15 55.6% 52.4%;--accent-main-100: 15 55.6% 52.4%;--accent-main-200: 15 63.1% 59.6%;--accent-main-900: 0 0% 0%;--accent-pro-000: 251 34.2% 33.3%;--accent-pro-100: 251 40% 45.1%;--accent-pro-200: 251 61% 72.2%;--accent-pro-900: 253 33.3% 91.8%;--accent-secondary-000: 210 73.7% 40.2%;--accent-secondary-100: 210 70.9% 51.6%;--accent-secondary-200: 210 70.9% 51.6%;--accent-secondary-900: 211 72% 90%;--bg-000: 0 0% 100%;--bg-100: 48 33.3% 97.1%;--bg-200: 53 28.6% 94.5%;--bg-300: 48 25% 92.2%;--bg-400: 50 20.7% 88.6%;--bg-500: 50 20.7% 88.6%;--border-100: 30 3.3% 11.8%;--border-200: 30 3.3% 11.8%;--border-300: 30 3.3% 11.8%;--border-400: 30 3.3% 11.8%;--danger-000: 0 61.4% 22.4%;--danger-100: 0 58.6% 34.1%;--danger-200: 0 58.6% 34.1%;--danger-900: 0 50% 95%;--oncolor-100: 0 0% 100%;--oncolor-200: 60 6.7% 97.1%;--oncolor-300: 60 6.7% 97.1%;--text-000: 60 2.6% 7.6%;--text-100: 60 2.6% 7.6%;--text-200: 60 2.5% 23.3%;--text-300: 60 2.5% 23.3%;--text-400: 51 3.1% 43.7%;--text-500: 51 3.1% 43.7%}:root.dark{--accent-brand: 15 63.1% 59.6%;--accent-main-000: 15 55.6% 52.4%;--accent-main-100: 15 63.1% 59.6%;--accent-main-200: 15 63.1% 59.6%;--accent-main-900: 0 0% 0%;--accent-pro-000: 251 84.6% 74.5%;--accent-pro-100: 251 40.2% 54.1%;--accent-pro-200: 251 40% 45.1%;--accent-pro-900: 250 25.3% 19.4%;--accent-secondary-000: 210 71.1% 62%;--accent-secondary-100: 210 70.9% 51.6%;--accent-secondary-200: 210 70.9% 51.6%;--accent-secondary-900: 210 55.9% 24.6%;--bg-000: 60 2.1% 18.4%;--bg-100: 60 2.7% 14.5%;--bg-200: 30 3.3% 11.8%;--bg-300: 60 2.6% 7.6%;--bg-400: 60 3.4% 5.7%;--bg-500: 60 3.4% 5.7%;--border-100: 51 16.5% 84.5%;--border-200: 51 16.5% 84.5%;--border-300: 51 16.5% 84.5%;--border-400: 51 16.5% 84.5%;--danger-000: 0 73.1% 66.5%;--danger-100: 0 58.6% 34.1%;--danger-200: 0 58.6% 34.1%;--danger-900: 0 23% 15.6%;--oncolor-100: 0 0% 100%;--oncolor-200: 60 6.7% 97.1%;--oncolor-300: 60 6.7% 97.1%;--text-000: 48 33.3% 97.1%;--text-100: 48 33.3% 97.1%;--text-200: 50 9% 73.7%;--text-300: 50 9% 73.7%;--text-400: 48 4.8% 59.2%;--text-500: 48 4.8% 59.2%}#home-header{font-family:\"Anthropic Sans\", system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;font-weight:400!important;font-size:50px;line-height:1.2;margin-bottom:1rem;color:--text-000;display:flex;align-items:baseline;justify-content:center;flex-wrap:nowrap}#localization-select-trigger>:has(img[src*=\"flags\"]){display:none}div[id^=\"localization-select-item\"]>:has(img[src*=\"flags\"]){display:none}@media (min-width: 768px){#home-header{justify-content:center}}.build-with{font-family:\"Anthropic Sans\", system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;letter-spacing:-0.02em}.claude-wordmark-wrapper{display:inline-flex;align-items:baseline;margin-left:10px}.claude-wordmark{height:40px;width:auto;position:relative}.dark #home-header{color:white}.description-text{color:black}.dark .description-text{color:white}.dark .claude-wordmark{filter:invert(1)}:root{--bg-color: #f0efea}.dark{--bg-color: #2b2b2b}body,input,#category-select,.dropdown-item,#table-of-contents{font-family:\"Anthropic Sans\", system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif}.eyebrow{font-family:\"Anthropic Sans\", system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif;text-transform:uppercase;letter-spacing:0.02rem}#content-container{font-family:\"Anthropic Sans\", system-ui, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif}#content-container h1,#content-container h2,#content-container h3,#content-container h4,#content-container h5,#content-container h6{font-family:\"Anthropic Serif Display\", Georgia, \"Times New Roman\", Times, serif;font-weight:400;letter-spacing:0;word-spacing:0.1em}#content-container p{font-size:1rem;line-height:1.65rem}.font-extrabold{font-weight:600!important}.wide-table{width:100%;overflow-x:auto}.wide-table table{width:175%;margin-bottom:0}#prompt-library-container{margin:4rem auto;max-width:48rem;padding-left:1.25rem;padding-right:1.25rem}.prompt-library-title{font-size:24px;text-align:center;font-weight:700;color:#1f2937}.dark .prompt-library-title{color:#e5e7eb}.prompt-library-description{margin-top:1rem;text-align:center}.main-content{margin-bottom:10rem;max-width:64rem;margin-left:auto;margin-right:auto;padding-left:1.25rem;padding-right:1.25rem}.prompt-controllers{display:flex;gap:0.5rem}.prompt-search-container{position:relative;flex:1 1 0%}.prompt-search-icon-container{display:flex;position:absolute;top:0;bottom:0;left:0;align-items:center;padding-left:0.75rem}.prompt-search-icon{margin-left:0.25rem;margin-right:0.75rem;flex:none;width:1rem;height:1rem;background-color:#6b7280;mask-image:url(https://mintlify.b-cdn.net/v6.5.1/solid/magnifying-glass.svg);mask-repeat:no-repeat;mask-position:center center}input.prompt-search-bar{display:block;height:2.5rem;padding-left:2.5rem;border-radius:0.75rem;border-width:1px;background-color:#ffffff;width:100%;color:#111827;box-shadow:0 1px 2px 0 rgba(0, 0, 0, 0.05)}.dark input.prompt-search-bar{color:#ffffff;background-color:rgb(var(--background-dark));border-color:#d1d5db1a}input.prompt-search-bar:focus{outline-color:rgb(var(--primary))}.dark input.prompt-search-bar:focus{outline-color:rgb(var(--primary-light))}.dark .prompt-search-icon{background-color:#ffffff80}#category-select{padding-left:1rem;padding-right:2.5rem;height:2.5rem;display:flex;align-items:center;border-radius:0.75rem;border-width:1px;color:#111827;background-color:#ffffff;cursor:pointer;box-shadow:0 1px 2px 0 rgba(0, 0, 0, 0.05);white-space:nowrap}.dark #category-select{background-color:rgb(var(--background-dark));border-color:#d1d5db1a;color:#ffffff}#category-select:hover{background-color:#f9fafb}.dark #category-select:hover{background-color:#ffffff0d}#category-select:focus{outline-color:rgb(var(--primary))}.dark #category-select:focus{outline-color:rgb(var(--primary-light))}#categories-dropdown{top:calc(100% + 4px);padding:0.5rem 0.5rem;display:none;position:absolute;z-index:10;border-radius:0.75rem;border-width:1px;width:100%;color:#111827;background-color:#ffffff;box-shadow:0 1px 2px 0 rgba(0, 0, 0, 0.05)}.dark #categories-dropdown{background-color:rgb(var(--background-dark));border-color:#d1d5db1a;color:#ffffff}#categories-dropdown-clickout{position:fixed;top:0;right:0;bottom:0;left:0;z-index:0}.dropdown-icon-container{display:flex;position:absolute;top:0;bottom:0;right:0;align-items:center;padding-right:0.25rem}.dropdown-icon{margin-left:0.25rem;margin-right:0.75rem;flex:none;width:0.75rem;height:0.75rem;background-color:#6b7280;mask-image:url(https://mintlify.b-cdn.net/v6.5.1/solid/caret-down.svg);mask-repeat:no-repeat;mask-position:center center}.dark .dropdown-icon{background-color:#ffffff80}#prompts-container{grid-template-columns:repeat(1, minmax(0, 1fr));gap:2rem}.dropdown-item{padding:0.25rem 0.5rem;border-radius:0.375rem;display:flex;align-items:center;cursor:pointer}.dropdown-item:hover{background-color:#f9fafb}.dark .dropdown-item:hover{background-color:#ffffff0d}.check-icon{mask-image:url(https://mintlify.b-cdn.net/v6.5.1/solid/check.svg);height:0.875rem;width:1rem;background-color:rgb(var(--primary-light));mask-repeat:no-repeat;mask-position:center center}.prompt-card{margin:-0.75rem;padding:0.75rem;display:flex;border-radius:1rem}.prompt-card:hover{background-color:#03071208}.dark .prompt-card:hover{background-color:#ffffff08}.prompt-icon-container{display:flex;flex:none;align-items:center;justify-content:center;margin-right:1.5rem;border-radius:0.75rem;height:4rem;width:4rem;background-color:#cb785c1a}.prompt-icon{height:1.5rem;width:1.5rem;background-color:rgb(var(--primary-light));mask-repeat:no-repeat;mask-position:center center}.prompt-title{color:rgb(31 41 55);font-weight:600}.dark .prompt-title{color:rgb(229 231 235)}.prompt-description{margin-top:0.25rem}#prompts-container{display:grid;margin-top:2.5rem}@media (min-width: 640px){#category-select{width:16rem}}@media (min-width: 1024px){#prompts-container{grid-template-columns:repeat(2, minmax(0, 1fr))}}.home-cards-custom{display:grid;grid-template-columns:repeat(3, 1fr);grid-template-rows:repeat(2, auto);gap:1.5rem}.home-cards-custom .card{background:transparent;border:0.5px solid hsl(var(--border-300));border-radius:12px;padding:0.25rem}@media (max-width: 1024px){.home-cards-custom{grid-template-columns:repeat(2, 1fr);grid-template-rows:repeat(3, auto)}}@media (max-width: 768px){.home-cards-custom{grid-template-columns:1fr;grid-template-rows:repeat(6, auto)}}.relative{position:relative}.flex-1{flex:1 1 0%}.mermaid{position:relative;background-color:#FDFDFB;background-image:linear-gradient(rgba(235, 219, 188, .25) 1px, transparent 1px), /* Secondary color #EBDBBC with low opacity */\n    linear-gradient(90deg, rgba(235, 219, 188, .25) 1px, transparent 1px),\n    linear-gradient(rgba(235, 219, 188, .1) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(235, 219, 188, .1) 1px, transparent 1px);background-size:20px 20px,\n    20px 20px,\n    4px 4px,\n    4px 4px;background-position:-1px -1px,\n    -1px -1px,\n    -1px -1px,\n    -1px -1px;padding:20px;border-radius:8px;border:1px solid rgba(235, 219, 188, .4);box-shadow:0 2px 4px rgba(64, 64, 62, 0.08)}.dark .mermaid{background-color:#1a1918;background-image:linear-gradient(rgba(212, 162, 127, .15) 1px, transparent 1px), /* Tertiary color #D4A27F with low opacity */\n    linear-gradient(90deg, rgba(212, 162, 127, .15) 1px, transparent 1px),\n    linear-gradient(rgba(212, 162, 127, .08) 1px, transparent 1px),\n    linear-gradient(90deg, rgba(212, 162, 127, .08) 1px, transparent 1px);border:1px solid rgba(102, 102, 99, .5);box-shadow:0 2px 4px rgba(0, 0, 0, 0.2)}.digest-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem 1rem;padding:0.75r
+{"docsConfig":{"theme":"mint","$schema":"https://mintlify.com/docs.json","name":"Claude Code Docs","description":"Official documentation for Claude Code, Anthropic's agentic coding tool available in the terminal, IDE, desktop app, and browser. Covers installation, configuration, skills, subagents, hooks, MCP, the Agent SDK, and reference material.","colors":{"primary":"#0E0E0E","light":"#D4A27F","dark":"#0E0E0E"},"logo":{"light":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/light.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=78fd01ff4f4340295a4f66e2ea54903c","dark":"https://mintcdn.com/claude-code/c5r9_6tjPMzFdDDT/logo/dark.svg?fit=max\u0026auto=format\u0026n=c5r9_6tjPMzFdDDT\u0026q=85\u0026s=1298a0c3b3a1da603b190d0de0e31712"},"favicon":"https://mintcdn.com/claude-code/T2WlxklWBkR5Y1mJ/favicon.ico?fit=max\u0026auto=format\u0026n=T2WlxklWBkR5Y1mJ\u0026q=85\u0026s=346a85952ae08d5ee90e3c34d4423930","appearance":{"default":"system"},"background":{"color":{"light":"#FDFDF7","dark":"#09090B"}},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Open Claude Code","href":"https://claude.ai/code"}},"footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Company","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Careers","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Research","href":"https://www.anthropic.com/research"},{"label":"News","href":"https://www.anthropic.com/news"},{"label":"Trust center","href":"https://trust.anthropic.com/"},{"label":"Transparency","href":"https://www.anthropic.com/transparency"}]},{"header":"Help and security","items":[{"label":"Availability","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Support center","href":"https://support.claude.com/"}]},{"header":"Learn","items":[{"label":"Courses","href":"https://academy.claude.com/"},{"label":"MCP connectors","href":"https://claude.com/partners/mcp"},{"label":"Customer stories","href":"https://www.claude.com/customers"},{"label":"Engineering blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Service partners","href":"https://claude.com/partners/services"},{"label":"Startups program","href":"https://claude.com/programs/startups"}]},{"header":"Terms and policies","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Privacy policy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Disclosure policy","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Usage policy","href":"https://www.anthropic.com/legal/aup"},{"label":"Commercial terms","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Consumer terms","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"seo":{"metatags":{"canonical":"https://code.claude.com/docs"}},"fonts":{"family":"Anthropic Sans"},"integrations":{"telemetry":{"enabled":false}},"contextual":{"options":["copy","view","claude"]},"styling":{"latex":true},"navigation":{"languages":[{"language":"en","href":"en/overview"},{"language":"fr","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Entreprise","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Carrières","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Recherche","href":"https://www.anthropic.com/research"},{"label":"Actualités","href":"https://www.anthropic.com/news"},{"label":"Centre de confiance","href":"https://trust.anthropic.com/"},{"label":"Transparence","href":"https://www.anthropic.com/transparency"}]},{"header":"Aide et sécurité","items":[{"label":"Disponibilité","href":"https://www.anthropic.com/supported-countries"},{"label":"État du service","href":"https://status.anthropic.com/"},{"label":"Centre d'assistance","href":"https://support.claude.com/"}]},{"header":"Apprendre","items":[{"label":"Formations","href":"https://academy.claude.com/"},{"label":"Connecteurs MCP","href":"https://claude.com/partners/mcp"},{"label":"Témoignages clients","href":"https://www.claude.com/customers"},{"label":"Blog d'ingénierie","href":"https://www.anthropic.com/engineering"},{"label":"Événements","href":"https://www.anthropic.com/events"},{"label":"Propulsé par Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partenaires de services","href":"https://claude.com/partners/services"},{"label":"Programme pour les startups","href":"https://claude.com/programs/startups"}]},{"header":"Conditions et politiques","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de confidentialité","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politique de divulgation responsable","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Politique d'utilisation","href":"https://www.anthropic.com/legal/aup"},{"label":"Conditions commerciales","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Conditions grand public","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Ouvrir Claude Code","href":"https://claude.ai/code"}},"href":"fr/overview"},{"language":"de","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Unternehmen","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Jobs","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Forschung","href":"https://www.anthropic.com/research"},{"label":"Aktuelles","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparenz","href":"https://www.anthropic.com/transparency"}]},{"header":"Hilfe \u0026 Sicherheit","items":[{"label":"Verfügbarkeit","href":"https://www.anthropic.com/supported-countries"},{"label":"Status","href":"https://status.anthropic.com/"},{"label":"Kundenservice","href":"https://support.claude.com/"}]},{"header":"Lernen","items":[{"label":"Kurse","href":"https://academy.claude.com/"},{"label":"MCP-Konnektoren","href":"https://claude.com/partners/mcp"},{"label":"Kundenberichte","href":"https://www.claude.com/customers"},{"label":"Engineering-Blog","href":"https://www.anthropic.com/engineering"},{"label":"Events","href":"https://www.anthropic.com/events"},{"label":"Powered by Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Servicepartner","href":"https://claude.com/partners/services"},{"label":"Startup-Programm","href":"https://claude.com/programs/startups"}]},{"header":"Bedingungen \u0026 Richtlinien","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Datenschutzrichtlinie","href":"https://www.anthropic.com/legal/privacy"},{"label":"Richtlinie zur verantwortungsvollen Offenlegung","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Nutzungsrichtlinie","href":"https://www.anthropic.com/legal/aup"},{"label":"AGB: Gewerblich","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"AGB: Verbraucher","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code öffnen","href":"https://claude.ai/code"}},"href":"de/overview"},{"language":"it","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Azienda","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Lavora con noi","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Ricerca","href":"https://www.anthropic.com/research"},{"label":"Notizie","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Trasparenza","href":"https://www.anthropic.com/transparency"}]},{"header":"Assistenza e sicurezza","items":[{"label":"Disponibilità","href":"https://www.anthropic.com/supported-countries"},{"label":"Stato del servizio","href":"https://status.anthropic.com/"},{"label":"Centro assistenza","href":"https://support.claude.com/"}]},{"header":"Formazione","items":[{"label":"Corsi","href":"https://academy.claude.com/"},{"label":"Connettori MCP","href":"https://claude.com/partners/mcp"},{"label":"Storie dei clienti","href":"https://www.claude.com/customers"},{"label":"Blog di ingegneria","href":"https://www.anthropic.com/engineering"},{"label":"Eventi","href":"https://www.anthropic.com/events"},{"label":"Basato su Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Partner di servizio","href":"https://claude.com/partners/services"},{"label":"Programma per startup","href":"https://claude.com/programs/startups"}]},{"header":"Termini e politiche","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Informativa sulla privacy","href":"https://www.anthropic.com/legal/privacy"},{"label":"Politica di divulgazione responsabile","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Norme d'uso","href":"https://www.anthropic.com/legal/aup"},{"label":"Termini commerciali","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Termini per i consumatori","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Apri Claude Code","href":"https://claude.ai/code"}},"href":"it/overview"},{"language":"jp","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"企業","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"採用情報","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"研究","href":"https://www.anthropic.com/research"},{"label":"ニュース","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"透明性","href":"https://www.anthropic.com/transparency"}]},{"header":"ヘルプとセキュリティ","items":[{"label":"サポート対象国・地域","href":"https://www.anthropic.com/supported-countries"},{"label":"稼働状況","href":"https://status.anthropic.com/"},{"label":"サポートセンター","href":"https://support.claude.com/"}]},{"header":"学ぶ","items":[{"label":"コース","href":"https://academy.claude.com/"},{"label":"MCP コネクタ","href":"https://claude.com/partners/mcp"},{"label":"顧客事例","href":"https://www.claude.com/customers"},{"label":"エンジニアリングブログ","href":"https://www.anthropic.com/engineering"},{"label":"イベント","href":"https://www.anthropic.com/events"},{"label":"Claude を活用","href":"https://claude.com/partners/powered-by-claude"},{"label":"サービスパートナー","href":"https://claude.com/partners/services"},{"label":"スタートアップ向けプログラム","href":"https://claude.com/programs/startups"}]},{"header":"規約とポリシー","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"プライバシーポリシー","href":"https://www.anthropic.com/legal/privacy"},{"label":"責任ある開示ポリシー","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"利用ポリシー","href":"https://www.anthropic.com/legal/aup"},{"label":"利用規約：商用","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"利用規約：消費者","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code を開く","href":"https://claude.ai/code"}},"href":"ja/overview"},{"language":"es","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Empresa","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Trabaja con nosotros","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Investigación","href":"https://www.anthropic.com/research"},{"label":"Noticias","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparencia","href":"https://www.anthropic.com/transparency"}]},{"header":"Ayuda y seguridad","items":[{"label":"Disponibilidad","href":"https://www.anthropic.com/supported-countries"},{"label":"Estado","href":"https://status.anthropic.com/"},{"label":"Centro de soporte","href":"https://support.claude.com/"}]},{"header":"Aprender","items":[{"label":"Cursos","href":"https://academy.claude.com/"},{"label":"Conectores MCP","href":"https://claude.com/partners/mcp"},{"label":"Historias de clientes","href":"https://www.claude.com/customers"},{"label":"Blog de ingeniería","href":"https://www.anthropic.com/engineering"},{"label":"Eventos","href":"https://www.anthropic.com/events"},{"label":"Impulsado por Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Socios de servicio","href":"https://claude.com/partners/services"},{"label":"Programa para startups","href":"https://claude.com/programs/startups"}]},{"header":"Términos y políticas","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Política de privacidad","href":"https://www.anthropic.com/legal/privacy"},{"label":"Política de divulgación responsable","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Política de uso","href":"https://www.anthropic.com/legal/aup"},{"label":"Términos comerciales","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Términos para consumidores","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Abrir Claude Code","href":"https://claude.ai/code"}},"href":"es/overview"},{"language":"ko","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"회사","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"채용","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"연구","href":"https://www.anthropic.com/research"},{"label":"뉴스","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"투명성","href":"https://www.anthropic.com/transparency"}]},{"header":"고객 지원 및 보안","items":[{"label":"지원 국가 및 지역","href":"https://www.anthropic.com/supported-countries"},{"label":"서비스 상태","href":"https://status.anthropic.com/"},{"label":"고객 지원 센터","href":"https://support.claude.com/"}]},{"header":"학습","items":[{"label":"교육 과정","href":"https://academy.claude.com/"},{"label":"MCP 커넥터","href":"https://claude.com/partners/mcp"},{"label":"고객 사례","href":"https://www.claude.com/customers"},{"label":"엔지니어링 블로그","href":"https://www.anthropic.com/engineering"},{"label":"이벤트","href":"https://www.anthropic.com/events"},{"label":"Claude 기반","href":"https://claude.com/partners/powered-by-claude"},{"label":"서비스 파트너","href":"https://claude.com/partners/services"},{"label":"스타트업 프로그램","href":"https://claude.com/programs/startups"}]},{"header":"이용약관 및 정책","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"개인정보처리방침","href":"https://www.anthropic.com/legal/privacy"},{"label":"책임 있는 보안 취약점 공개 정책","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"사용 정책","href":"https://www.anthropic.com/legal/aup"},{"label":"상용 약관","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"소비자 약관","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Claude Code 열기","href":"https://claude.ai/code"}},"href":"ko/overview"},{"language":"zh-CN","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"公司","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"工作机会","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"研究","href":"https://www.anthropic.com/research"},{"label":"新闻","href":"https://www.anthropic.com/news"},{"label":"信任中心","href":"https://trust.anthropic.com/"},{"label":"透明度","href":"https://www.anthropic.com/transparency"}]},{"header":"帮助与安全","items":[{"label":"支持的国家/地区","href":"https://www.anthropic.com/supported-countries"},{"label":"服务状态","href":"https://status.anthropic.com/"},{"label":"帮助中心","href":"https://support.claude.com/"}]},{"header":"学习","items":[{"label":"课程","href":"https://academy.claude.com/"},{"label":"MCP 连接器","href":"https://claude.com/partners/mcp"},{"label":"客户案例","href":"https://www.claude.com/customers"},{"label":"工程博客","href":"https://www.anthropic.com/engineering"},{"label":"活动","href":"https://www.anthropic.com/events"},{"label":"由 Claude 驱动","href":"https://claude.com/partners/powered-by-claude"},{"label":"服务合作伙伴","href":"https://claude.com/partners/services"},{"label":"初创企业计划","href":"https://claude.com/programs/startups"}]},{"header":"条款与政策","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"隐私政策","href":"https://www.anthropic.com/legal/privacy"},{"label":"负责任披露政策","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"使用政策","href":"https://www.anthropic.com/legal/aup"},{"label":"商业服务条款","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"消费者服务条款","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"打开 Claude Code","href":"https://claude.ai/code"}},"href":"zh-CN/overview"},{"language":"zh-TW","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"公司","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"工作機會","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"研究","href":"https://www.anthropic.com/research"},{"label":"新聞","href":"https://www.anthropic.com/news"},{"label":"信任中心","href":"https://trust.anthropic.com/"},{"label":"透明度","href":"https://www.anthropic.com/transparency"}]},{"header":"說明與安全性","items":[{"label":"支援的國家/地區","href":"https://www.anthropic.com/supported-countries"},{"label":"服務狀態","href":"https://status.anthropic.com/"},{"label":"說明中心","href":"https://support.claude.com/"}]},{"header":"學習","items":[{"label":"課程","href":"https://academy.claude.com/"},{"label":"MCP 連接器","href":"https://claude.com/partners/mcp"},{"label":"客戶案例","href":"https://www.claude.com/customers"},{"label":"工程部落格","href":"https://www.anthropic.com/engineering"},{"label":"活動","href":"https://www.anthropic.com/events"},{"label":"由 Claude 驅動","href":"https://claude.com/partners/powered-by-claude"},{"label":"服務合作夥伴","href":"https://claude.com/partners/services"},{"label":"新創企業計畫","href":"https://claude.com/programs/startups"}]},{"header":"條款與政策","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"隱私權政策","href":"https://www.anthropic.com/legal/privacy"},{"label":"負責任揭露政策","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"使用政策","href":"https://www.anthropic.com/legal/aup"},{"label":"商業服務條款","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"消費者服務條款","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"開啟 Claude Code","href":"https://claude.ai/code"}},"href":"zh-TW/overview"},{"language":"ru","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Компания","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Вакансии","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Исследования","href":"https://www.anthropic.com/research"},{"label":"Новости","href":"https://www.anthropic.com/news"},{"label":"Центр доверия","href":"https://trust.anthropic.com/"},{"label":"Прозрачность","href":"https://www.anthropic.com/transparency"}]},{"header":"Помощь и безопасность","items":[{"label":"Поддерживаемые страны и регионы","href":"https://www.anthropic.com/supported-countries"},{"label":"Статус сервисов","href":"https://status.anthropic.com/"},{"label":"Центр поддержки","href":"https://support.claude.com/"}]},{"header":"Обучение","items":[{"label":"Курсы","href":"https://academy.claude.com/"},{"label":"MCP-коннекторы","href":"https://claude.com/partners/mcp"},{"label":"Истории клиентов","href":"https://www.claude.com/customers"},{"label":"Инженерный блог","href":"https://www.anthropic.com/engineering"},{"label":"Мероприятия","href":"https://www.anthropic.com/events"},{"label":"На базе Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Сервисные партнёры","href":"https://claude.com/partners/services"},{"label":"Программа для стартапов","href":"https://claude.com/programs/startups"}]},{"header":"Условия и политики","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Политика конфиденциальности","href":"https://www.anthropic.com/legal/privacy"},{"label":"Политика ответственного раскрытия информации","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Политика использования","href":"https://www.anthropic.com/legal/aup"},{"label":"Коммерческие условия обслуживания","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Условия для потребителей","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Открыть Claude Code","href":"https://claude.ai/code"}},"href":"ru/overview"},{"language":"id","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Perusahaan","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Karier","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Riset","href":"https://www.anthropic.com/research"},{"label":"Berita","href":"https://www.anthropic.com/news"},{"label":"Pusat kepercayaan","href":"https://trust.anthropic.com/"},{"label":"Transparansi","href":"https://www.anthropic.com/transparency"}]},{"header":"Bantuan dan keamanan","items":[{"label":"Negara dan wilayah yang didukung","href":"https://www.anthropic.com/supported-countries"},{"label":"Status layanan","href":"https://status.anthropic.com/"},{"label":"Pusat bantuan","href":"https://support.claude.com/"}]},{"header":"Belajar","items":[{"label":"Kursus","href":"https://academy.claude.com/"},{"label":"Konektor MCP","href":"https://claude.com/partners/mcp"},{"label":"Kisah pelanggan","href":"https://www.claude.com/customers"},{"label":"Blog engineering","href":"https://www.anthropic.com/engineering"},{"label":"Acara","href":"https://www.anthropic.com/events"},{"label":"Didukung oleh Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Mitra layanan","href":"https://claude.com/partners/services"},{"label":"Program startup","href":"https://claude.com/programs/startups"}]},{"header":"Ketentuan dan kebijakan","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Kebijakan privasi","href":"https://www.anthropic.com/legal/privacy"},{"label":"Kebijakan pengungkapan yang bertanggung jawab","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Kebijakan penggunaan","href":"https://www.anthropic.com/legal/aup"},{"label":"Ketentuan komersial","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Ketentuan konsumen","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Buka Claude Code","href":"https://claude.ai/code"}},"href":"id/overview"},{"language":"pt-BR","footer":{"socials":{"x":"https://x.com/AnthropicAI","linkedin":"https://www.linkedin.com/company/anthropicresearch"},"links":[{"header":"Empresa","items":[{"label":"Anthropic","href":"https://www.anthropic.com/company"},{"label":"Carreiras","href":"https://www.anthropic.com/careers"},{"label":"Economic Futures","href":"https://www.anthropic.com/economic-futures"},{"label":"Pesquisa","href":"https://www.anthropic.com/research"},{"label":"Notícias","href":"https://www.anthropic.com/news"},{"label":"Trust Center","href":"https://trust.anthropic.com/"},{"label":"Transparência","href":"https://www.anthropic.com/transparency"}]},{"header":"Ajuda e segurança","items":[{"label":"Disponibilidade","href":"https://www.anthropic.com/supported-countries"},{"label":"Status do serviço","href":"https://status.anthropic.com/"},{"label":"Centro de suporte","href":"https://support.claude.com/"}]},{"header":"Aprender","items":[{"label":"Cursos","href":"https://academy.claude.com/"},{"label":"Conectores MCP","href":"https://claude.com/partners/mcp"},{"label":"Histórias de clientes","href":"https://www.claude.com/customers"},{"label":"Blog de engenharia","href":"https://www.anthropic.com/engineering"},{"label":"Eventos","href":"https://www.anthropic.com/events"},{"label":"Com tecnologia Claude","href":"https://claude.com/partners/powered-by-claude"},{"label":"Parceiros de serviços","href":"https://claude.com/partners/services"},{"label":"Programa para startups","href":"https://claude.com/programs/startups"}]},{"header":"Termos e políticas","items":[{"label":"Privacy choices","href":"https://www.anthropic.com/legal/privacy"},{"label":"Política de privacidade","href":"https://www.anthropic.com/legal/privacy"},{"label":"Política de divulgação responsável","href":"https://www.anthropic.com/responsible-disclosure-policy"},{"label":"Política de uso","href":"https://www.anthropic.com/legal/aup"},{"label":"Termos comerciais","href":"https://www.anthropic.com/legal/commercial-terms"},{"label":"Termos do consumidor","href":"https://www.anthropic.com/legal/consumer-terms"}]}]},"navbar":{"links":[{"href":"https://platform.claude.com/","label":"Claude Developer Platform"}],"primary":{"type":"button","label":"Abrir o Claude Code","href":"https://claude.ai/code"}},"href":"pt/overview"}]}},"deployment":{"deploymentMetadataValue":{"subdomain":"claude-code","hasAudioNarration":false,"actualSubdomain":"claude-code","customDomains":["code.claude.com"],"gitSource":{"type":"github","owner":"anthropics","repo":"claude-code-docs","deployBranch":"main","contentDirectory":"","isPrivate":true,"mountPath":"","label":"","_id":"6b10c2a09ffae5051c405973"},"feedback":{"thumbs":true,"agentFeedback":false},"entitlements":{"AI_CHAT":{"status":"ENABLED"},"REMOVE_BRANDING":{"status":"ENABLED"},"CONTEXTUAL_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"CODE_SNIPPET_FEEDBACK":{"status":"ENABLED","enabled":"ENABLED"},"WEB_MCP":{"status":"ENABLED"},"NARRATION":{"status":"ENABLED"}},"buildId":"6b284207060631a218b676fd","clientVersion":"0.0.4606","searchFilterCounts":[{"language":"de","tag":"Erste Schritte","count":71},{"language":"es","tag":"Primeros pasos","count":71},{"language":"fr","tag":"Premiers pas","count":71},{"language":"id","tag":"Memulai","count":71},{"language":"it","tag":"Per iniziare","count":71},{"language":"jp","tag":"はじめに","count":71},{"language":"ko","tag":"시작하기","count":71},{"language":"pt-BR","tag":"Primeiros passos","count":71},{"language":"ru","tag":"Начало работы","count":71},{"language":"zh-TW","tag":"快速入門","count":71},{"language":"en","tag":"Getting started","count":70},{"language":"zh-CN","tag":"快速入门","count":68},{"language":"en","tag":"Overview","count":62},{"language":"en","tag":"Agent SDK","count":60},{"language":"en","tag":"Plugins","count":56},{"language":"es","tag":"Configuración","count":41},{"language":"jp","tag":"設定","count":41},{"language":"zh-TW","tag":"設定","count":41},{"language":"en","tag":"Setup and access","count":40},{"language":"de","tag":"Konfiguration","count":38},{"language":"en","tag":"Configuration","count":38},{"language":"fr","tag":"Configuration","count":38},{"language":"id","tag":"Konfigurasi","count":38},{"language":"it","tag":"Configurazione","count":38},{"language":"ko","tag":"구성","count":38},{"language":"pt-BR","tag":"Configuração","count":38},{"language":"ru","tag":"Конфигурация","count":38},{"language":"zh-CN","tag":"配置","count":38},{"language":"de","tag":"Administration","count":37},{"language":"en","tag":"Settings","count":37},{"language":"en","tag":"Administration","count":37},{"language":"es","tag":"Administración","count":37},{"language":"fr","tag":"Administration","count":37},{"language":"id","tag":"Administrasi","count":37},{"language":"it","tag":"Amministrazione","count":37},{"language":"jp","tag":"管理","count":37},{"language":"ko","tag":"관리","count":37},{"language":"pt-BR","tag":"Administração","count":37},{"language":"ru","tag":"Администрирование","count":37},{"language":"zh-CN","tag":"管理","count":37},{"language":"zh-TW","tag":"管理","count":37},{"language":"de","tag":"Agent SDK","count":36},{"language":"es","tag":"Agent SDK","count":36},{"language":"id","tag":"Agent SDK","count":36},{"language":"it","tag":"Agent SDK","count":36},{"language":"jp","tag":"Agent SDK","count":36},{"language":"pt-BR","tag":"Agent SDK","count":36},{"language":"ru","tag":"Agent SDK","count":36},{"language":"zh-CN","tag":"Agent SDK","count":36},{"language":"zh-TW","tag":"Agent SDK","count":36},{"language":"de","tag":"Plugins","count":32},{"language":"es","tag":"Plugins","count":32},{"language":"fr","tag":"SDK Agent","count":32},{"language":"fr","tag":"Plugins","count":32},{"language":"id","tag":"Plugin","count":32},{"language":"it","tag":"Plugin","count":32},{"language":"jp","tag":"プラグイン","count":32},{"language":"ko","tag":"Agent SDK","count":32},{"language":"ko","tag":"플러그인","count":32},{"language":"pt-BR","tag":"Plugins","count":32},{"language":"ru","tag":"Плагины","count":32},{"language":"zh-CN","tag":"插件","count":32},{"language":"zh-TW","tag":"外掛","count":32},{"language":"de","tag":"Code-Review und Pull Requests","count":30},{"language":"es","tag":"Revisión de código y pull requests","count":30},{"language":"fr","tag":"Revue de code et pull requests","count":30},{"language":"id","tag":"Code review dan pull request","count":30},{"language":"it","tag":"Code review e pull request","count":30},{"language":"jp","tag":"コードレビューとプルリクエスト","count":30},{"language":"ko","tag":"코드 리뷰 및 풀 리퀘스트","count":30},{"language":"pt-BR","tag":"Revisão de código e pull requests","count":30},{"language":"ru","tag":"Код-ревью и pull request","count":30},{"language":"zh-CN","tag":"代码审查与 Pull Request","count":30},{"language":"zh-TW","tag":"程式碼審查與 pull request","count":30},{"language":"en","tag":"Code review and pull requests","count":29},{"language":"en","tag":"Reference","count":28},{"language":"de","tag":"Plattformen und Integrationen","count":25},{"language":"es","tag":"Plataformas e integraciones","count":25},{"language":"fr","tag":"Plateformes et intégrations","count":25},{"language":"id","tag":"Platform dan integrasi","count":25},{"language":"it","tag":"Piattaforme e integrazioni","count":25},{"language":"jp","tag":"プラットフォームと連携","count":25},{"language":"ko","tag":"플랫폼 및 통합","count":25},{"language":"pt-BR","tag":"Plataformas e integrações","count":25},{"language":"ru","tag":"Платформы и интеграции","count":25},{"language":"zh-CN","tag":"平台与集成","count":25},{"language":"zh-TW","tag":"平台與整合","count":25},{"language":"de","tag":"Mit Claude Code entwickeln","count":22},{"language":"es","tag":"Crea con Claude Code","count":22},{"language":"fr","tag":"Développer avec Claude Code","count":22},{"language":"id","tag":"Membangun dengan Claude Code","count":22},{"language":"it","tag":"Crea con Claude Code","count":22},{"language":"jp","tag":"Claude Code で構築","count":22},{"language":"ko","tag":"Claude Code로 만들기","count":22},{"language":"pt-BR","tag":"Desenvolva com Claude Code","count":22},{"language":"ru","tag":"Разработка с Claude Code","count":22},{"language":"zh-CN","tag":"使用 Claude Code 构建","count":22},{"language":"zh-TW","tag":"使用 Claude Code 打造","count":22},{"language":"de","tag":"Referenz","count":20},{"language":"es","tag":"Referencia","count":20},{"language":"fr","tag":"Référence","count":20},{"language":"id","tag":"Referensi","count":20},{"language":"it","tag":"Riferimento","count":20},{"language":"jp","tag":"リファレンス","count":20},{"language":"ko","tag":"레퍼런스","count":20},{"language":"pt-BR","tag":"Referência","count":20},{"language":"ru","tag":"Справочник","count":20},{"language":"zh-CN","tag":"参考","count":20},{"language":"de","tag":"Umgebungen","count":16},{"language":"es","tag":"Entornos","count":16},{"language":"fr","tag":"Environnements","count":16},{"language":"id","tag":"Lingkungan","count":16},{"language":"it","tag":"Ambienti","count":16},{"language":"jp","tag":"環境","count":16},{"language":"ko","tag":"환경","count":16},{"language":"pt-BR","tag":"Ambientes","count":16},{"language":"ru","tag":"Окружения","count":16},{"language":"zh-CN","tag":"环境","count":16},{"language":"zh-TW","tag":"環境","count":16},{"language":"zh-TW","tag":"部署","count":12}]},"assistantConfig":{"enableAskAiButton":false,"enableStarterQuestions":false,"enableAskAiSearchBar":true},"basePath":"/docs","hasChatPermissions":true,"hasWebMcpPermissions":true,"toggles":[{"name":"kill-isr","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"assistant-bash","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"chat-bucketing-batched","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-mintlify-slack","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"agent-integrations-settings","enabled":true,"variant":{"name":"disabled","enabled":false,"feature_enabled":true},"impressionData":false},{"name":"automations-pr-grouping","enabled":tr
 
 ## Source (tools-reference): https://docs.claude.com/en/docs/claude-code/tools-reference
 
@@ -13413,28 +13476,9 @@ skill
 , which runs through the existing
 Skill
 tool rather than adding a new tool entry.
-In
-auto mode
-, a classifier decides most permission prompts instead of you. The
-Permission required
-column shows whether the tool prompts in
-Manual mode
-for paths inside the working directory. File-access tools marked No, including
-Read
-,
-Grep
-, and
-Glob
-, still prompt for paths outside the
-working directory and additional directories
-, apart from files Claude Code itself needs.
-Bash
-is marked Yes but runs a built-in set of
-read-only commands
-without prompting.
+The following table lists the built-in tools and what each one does:
 Tool
 Description
-Permission required
 Agent
 Spawns a
 subagent
@@ -13446,9 +13490,8 @@ can launch a
 teammate
 instead. See
 Agent tool behavior
-No
 Artifact
-Publishes an HTML or Markdown file to claude.ai as an
+Publishes an HTML file to claude.ai as an
 artifact
 : a private, interactive page. You can share it with a public link, or inside your organization on Team and Enterprise plans, where public sharing requires an Owner to
 enable it
@@ -13456,86 +13499,72 @@ enable it
 /login
 authentication; see
 Availability
-Yes
 AskUserQuestion
 Asks multiple-choice questions to gather requirements or clarify ambiguity. Questions stay open until you answer them by default. See
 AskUserQuestion tool behavior
-No
 Bash
 Executes shell commands in your environment. See
 Bash tool behavior
-Yes
+CodeHost
+Posts a comment, resolves a thread, or re-runs a failed GitLab or Azure DevOps check, under your name. Available during a
+/ship
+or
+/steward
+watch
+on GitLab, Bitbucket, or Azure DevOps, except a
+limited watch
+. Requires Claude Code v2.1.348 or later
 CronCreate
 Schedules a recurring or one-shot prompt within the current session. See
 session-scoped scheduled tasks
-No
 CronDelete
 Cancels a session-scoped scheduled task by ID
-No
 CronList
 Lists all session-scoped scheduled tasks
-No
 Edit
 Makes targeted edits to specific files. See
 Edit tool behavior
-Yes
 EndConversation
 Ends the session, in rare cases of sustained abusive input or when you ask Claude to end the session and then confirm. See
 EndConversation tool behavior
-No
 EnterPlanMode
-Switches to plan mode to design an approach before coding
-No
+Has Claude design an approach before coding, in plan mode or
+a sidebar
 EnterWorktree
 Creates an isolated
 git worktree
 and switches into it, or switches into an existing worktree. See
 EnterWorktree tool behavior
-Some worktrees
 ExitPlanMode
 Presents a plan for approval and exits plan mode
-Yes
 ExitWorktree
-Exits a worktree session and returns to the original directory. Not available to subagents that already run in their own working directory, such as with
-isolation: worktree
-. Removed or refused once
-permissions.blockWritesOutsideWorkingDirectories
-is on
-Yes on v2.1.327 or later, to remove a worktree when Claude Code can’t check it or finds work at risk, such as unpushed commits or files that
+Exits a worktree session, keeps or removes the worktree, and returns to the original directory. In
+Manual mode
+on v2.1.327 or later, asks before removing a worktree that has unpushed commits or files that
 git status
-lists
+lists. Not available to subagents that already run in their own working directory, such as with
+isolation: worktree
 Glob
 Finds files based on pattern matching. Absent by default on macOS, Linux, and WSL. See
 Glob tool behavior
-No
 Grep
 Searches for patterns in file contents. Absent by default on macOS, Linux, and WSL. See
 Grep tool behavior
-No
 ListAgents
-Lists the agents Claude can message with
+Lists the agents and sessions Claude can message with
 SendMessage
-: subagents in the session,
-agent team
-teammates, your other local Claude Code sessions, and, while this session is connected to
-Remote Control
-, your
-cloud sessions
-and your Remote Control sessions on other machines. Backs the
+. Backs the
 /list-agents
 command. See
-cross-session messaging
-. Requires Claude Code v2.1.224 or later, and appears only in sessions where
+which sessions Claude can reach
+. Appears only in sessions where
 cross-session messaging is enabled
-. Teammate rows and the first line showing this session’s own name require v2.1.239 or later
-No
 ListMcpResourcesTool
 Lists resources exposed by connected
 MCP servers
-, leaving out
+. Excludes
 MCP Apps UI resources
 , which are pages for a host application to render
-No
 ListPlugins
 Lists the
 plugins enabled for your claude.ai account
@@ -13545,49 +13574,46 @@ or the
 desktop app
 . Not available on
 third-party providers
-No
 ListSkills
 Lists the
 skills enabled for your claude.ai account
 . Available in the same sessions as
 ListPlugins
-No
 LSP
 Code intelligence via language servers: jump to definitions, find references, report type errors and warnings. See
 LSP tool behavior
-No
+McpEvents
+Lists the events that connected MCP servers offer and subscribes to one. See
+MCP events
 Monitor
 Runs a command in the background and feeds each output line back to Claude, so it can react to log entries, file changes, or polled status mid-conversation. Can also open a WebSocket and treat each incoming message as an event. See
 Monitor tool
-Yes
 NotebookEdit
 Modifies Jupyter notebook cells. See
 NotebookEdit tool behavior
-Yes
 PowerShell
 Executes PowerShell commands natively. See
 PowerShell tool
 for availability
-Yes
 propose_skills
-Shows a card of proposed skills for you to review and save to your claude.ai account. Available in some cloud sessions, such as cloud
+Shows a card of proposed skills for you to review and save to your claude.ai account. Available in some
+Projects
+and cloud
 Cowork
 sessions
-No
 PushNotification
 Sends a desktop notification from a local session, and a phone push with
 Remote Control
 or in a
 cloud session
 . Push delivery runs through Anthropic-hosted infrastructure, which is not accessible from Amazon Bedrock, Claude Platform on AWS, Google Cloud’s Agent Platform, or Microsoft Foundry
-No
 Read
-Reads the contents of files. See
+Reads the contents of files. In Manual mode, asks before reading most files outside your
+working directories
+. See
 Read tool behavior
-No
 ReadMcpResourceTool
 Reads a specific MCP resource by URI
-No
 RemoteTrigger
 Creates, updates, runs, and lists
 cloud scheduled tasks
@@ -13597,144 +13623,111 @@ command. Creating, changing, or running a task needs permission on Claude Code v
 RemoteTrigger
 input reference
 documents its actions and the organization policies that remove the tool. Requires a Pro, Max, Ultra, Team, or Enterprise plan. Not available on Amazon Bedrock, Claude Platform on AWS, Google Cloud’s Agent Platform, or Microsoft Foundry
-Some actions
 REPL
 Runs the JavaScript that Claude writes in
 Code Mode
 . Available only when Code Mode is on. For how Claude Code checks the tool calls in that code, see
 Permission checks
-No
 ReportFindings
-Reports code-review findings as a structured list, with a file, summary, and failure scenario per finding, so Claude Code can render them instead of printing them as text. Claude calls it when active code-review instructions tell it to. A finding can also carry an optional
+Reports code-review findings as a structured list, with a file, summary, and failure scenario per finding, so Claude Code can render them. Claude calls it when active code-review instructions tell it to. Claude can also give a finding an optional
 category
 slug, such as
 correctness
 or
 test-coverage
-, shown next to the file location in the rendered list
-No
 ScheduleWakeup
 Reschedules the next iteration of a
 self-paced
 /loop
-. Claude calls this at the end of each iteration to pick when the next one runs, between one minute and one hour out; you don’t call it directly. To end the loop instead, Claude calls it with
+. Claude calls this at the end of each iteration to pick when the next one runs, between one minute and one hour out. To end the loop instead, Claude calls it with
 stop: true
 , which cancels the pending wakeup. The pending wakeup appears in
 session_crons
 in
 Stop hook input
-No
 SearchPlugins
 Searches your claude.ai plugin catalog. Available in the same sessions as
 ListPlugins
-No
 SearchSkills
 Searches claude.ai skills. Available in the same sessions as
 ListPlugins
-No
 SendFeedback
-Drafts a feedback report about Claude Code, covering a product problem or Claude’s own behavior in the session, and queues it on your machine for you to review. Claude Code sends nothing until you choose to send the draft. See
+Removed on December 7, 2026. Previously drafted feedback reports for you to review and send. See
 SendFeedback tool behavior
-. Requires Claude Code v2.1.238 or later
-No
 SendMessage
-Sends a message to another agent: an
+Sends a message to an
 agent team
 teammate, a
-subagent it resumes
-by agent ID or name, or one of your other Claude Code sessions, on this machine or beyond it. Messaging other sessions requires Claude Code v2.1.224 or later.
-Cross-session messaging
-covers which sessions Claude can reach,
-what a message looks like when it arrives
-, and
-how Claude gets a notice when another session goes idle
-. Claude can include an optional
-summary
-input, typically 5-10 words, that Claude Code shows as a one-line preview. When Claude omits it on a
-plain-text message
-, Claude Code uses the first line of the message as the summary. Claude Code truncates a summary longer than 200 characters with an ellipsis
-No
+subagent that Claude resumes
+by agent ID or name, or one of your other Claude Code sessions. See
+cross-session messaging
+for which sessions Claude can reach
 SendUserFile
-Sends files from the session to you with an optional caption, so a generated report, diagram, screenshot, or built artifact reaches your device instead of only being mentioned in the transcript. The optional
-display
-input controls presentation:
-render
-opens the file inline in the client,
-attach
-shows a download card only, and when unset the client decides by file type. Available when a
+Delivers files from the session, such as a generated report, diagram, or screenshot, to the Claude app with an optional caption. Requires the
+desktop app
+,
 Remote Control
-client is connected or in a
+, or a
 cloud session
-. Delivery runs through Anthropic-hosted infrastructure, so the tool is not available on Amazon Bedrock, Google Cloud’s Agent Platform, or Microsoft Foundry
-No
+. With Remote Control or in a cloud session, files pass through Anthropic-hosted infrastructure. Off in most sessions on
+third-party providers
 ShareOnboardingGuide
 Uploads
 ONBOARDING.md
 and returns a share link teammates can open in Claude Code. Called from
 /team-onboarding
 after the guide is written. Available to claude.ai subscribers on Team and Enterprise plans
-No
 Skill
 Executes a
 skill
-within the main conversation. Can prompt for skills that set
+. Can ask for your approval before running a skill that sets
 allowed-tools
 ,
 disallowed-tools
 , or
 hooks
-, and for
-skills from MCP servers
-Some skills
+, or a
+skill from an MCP server
 SubagentHandback
 Delivers a subagent’s final report to whichever conversation receives that subagent’s result. Provided only in
 auto mode
-, to subagents that the Agent tool runs locally other than
+, to most subagents other than
 forks
-, and available in the terminal CLI, IDE extensions, cloud sessions, and the Agent SDK; the classifier reviews the report before it’s delivered. Requires Claude Code v2.1.271 or later
-No
+. The classifier reviews the report before it’s delivered. Requires Claude Code v2.1.271 or later
 SuggestPluginInstall
 Shows a
 card of suggested plugins
 you can add. Available in the same sessions as
 ListPlugins
-No
 SuggestSkills
 Shows a card of claude.ai skills you can add. Available in the same sessions as
 ListPlugins
-No
 TaskCreate
 Creates a new task in the task list. Provided by default only on the models listed under
 Task tool availability
 , and on other models when you opt in
-No
 TaskGet
-Retrieves full details for a specific task. Provided by default only on the models listed under
+Retrieves details for a specific task. Provided by default only on the models listed under
 Task tool availability
 , and on other models when you opt in
-No
 TaskList
 Lists all tasks with their current status. Provided by default only on the models listed under
 Task tool availability
 , and on other models when you opt in
-No
 TaskOutput
 Removed in v2.1.277. Previously retrieved output from a background task; Claude reads a background task’s
 output file
 with
 Read
 instead
-No
 TaskStop
 Stops a running background task by ID. It also accepts an
 agent-team teammate
 or a named background agent by agent ID or name. When no task matches the ID, the error lists the running background agents by ID and description, including agents that another agent spawned
-No
 TaskUpdate
 Updates task status, dependencies, details, or deletes tasks. Provided by default only on the models listed under
 Task tool availability
 , and on other models when you opt in
-No
 TodoWrite
 Manages the session task checklist. Disabled by default in favor of
 TaskCreate
@@ -13748,38 +13741,31 @@ TaskUpdate
 CLAUDE_CODE_ENABLE_TASKS=0
 to re-enable it in
 sessions that have the task-tracking tools
-No
 ToolSearch
 Searches for and loads deferred tools when
 tool search
 is enabled
-No
 WaitForMcpServers
 Waits for one or more
 MCP servers
-that are still connecting in the background, so a request can use their tools without restarting the session. Claude calls it when a needed server isn’t connected yet. Only appears when
+that are still connecting in the background, so a request can use their tools without restarting the session. Only appears when
 tool search
 is disabled, since
 ToolSearch
 handles the wait when it’s enabled
-No
 WebFetch
 Fetches content from a specified URL. See
 WebFetch tool behavior
-Yes
 WebSearch
 Performs web searches. See
 WebSearch tool behavior
-Yes
 Workflow
 Runs a
 dynamic workflow
 : a script that orchestrates many subagents in the background and returns one consolidated result
-Yes
 Write
 Creates or overwrites files. See
 Write tool behavior
-Yes
 Configure tools with permission rules and hooks
 For the most part, Claude decides when to use these tools and you don’t need to name them yourself when interacting with Claude. You reference tool names directly when defining permissions and other configuration:
 in
@@ -13794,6 +13780,10 @@ in the
 and
 --disallowedTools
 CLI flags
+. Use the
+--allowedTools
+flag to
+pre-approve tools in a script
 in the Agent SDK’s
 allowedTools
 and
@@ -14030,7 +14020,7 @@ Inline up to roughly 30,000 characters by default. Past that, the path of a file
 cloud sessions
 . Claude reads or searches the file when it needs the rest
 Failure
-Inline up to roughly 10,000 characters; past that, a head-and-tail excerpt of that size cut from the read-back window, with no file path
+Inline up to roughly 10,000 characters. Past that, a head-and-tail excerpt of that size, with no file path
 A command that exits 1 counts as a valid result for the Bash tool only when Claude Code recognizes exit code 1 as a benign outcome for that command:
 grep
 ,
@@ -14058,8 +14048,11 @@ jq -e
 , files that differ for
 cmp
 .
+Set the
 BASH_MAX_OUTPUT_LENGTH
-sets how many characters of output Claude Code reads back from the working file into a command’s result: 30,000 by default, up to a hard ceiling of 150,000. Raise it when your commands routinely overflow that window, such as a verbose build or a full test-suite log. Raising it enlarges the read-back window, which is also the window a failing command’s excerpt is cut from. It doesn’t raise the inline ceilings: a valid result over the inline ceiling arrives as a file path plus preview regardless of this variable.
+variable to change how many characters Claude Code reads back from the start of the working file: 30,000 by default, up to 150,000. Outside
+cloud sessions
+, Claude Code takes a failing command’s excerpt from this read-back window. To have that excerpt reach further into a verbose build or a full test-suite log, raise the variable.
 To change how much of a valid result Claude receives inline, set the
 bashOutputMaxChars
 setting instead, up to 128,000 characters. It sizes the inline ceiling and the read-back window together, and Claude Code then ignores
@@ -14135,9 +14128,7 @@ above
 7200000
 raises the maximum the same way
 Foreground commands that move to the background
-When a foreground command reaches its timeout without finishing, Claude Code moves it to the background instead of stopping it, unless the command starts with
-sleep
-.
+When a foreground command reaches its timeout, Claude Code can move it to the background.
 Setting
 CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1
 or running in
@@ -14199,7 +14190,7 @@ says why.
 After the first process Claude Code starts has turned the cap on, or has turned it off because of an off value or a failed cgroup setup, Claude Code holds that result until you relaunch. To apply a changed or removed value, or a fixed setup, launch
 claude
 again.
-When commands can’t stay under the cap, the kernel kills a command, and nothing in its result names the cap.
+When commands can’t stay under the cap, the kernel kills a command.
 Claude Code can also count other kinds of processes it starts against the same limit. Set
 CLAUDE_CODE_TOOL_MEMORY_CGROUP_EXCLUDE
 to a comma-separated list of the kinds to exempt from the cap; Claude Code applies the cap to every kind not on your list. Set it to
@@ -14412,16 +14403,9 @@ Which worktrees
 path
 can name
 : on first entry the target may be a worktree of the current repository. In a repository that holds other repositories, it may also be a worktree of a repository nested inside it.
-When you’re prompted
-: a
-path
-outside
+Paths outside
 .claude/worktrees/
-prompts for your approval before entering, since it moves the session’s working directory and write access to that location. New-worktree creation and paths under
-.claude/worktrees/
-don’t prompt. Before v2.1.206, Claude entered paths outside
-.claude/worktrees/
-without a prompt.
+: Claude Code asks for your approval before Claude enters a worktree there, since the session’s working directory and write access move to that location.
 From inside a worktree
 : from within a worktree session, only the
 path
@@ -14549,14 +14533,11 @@ Glob tool behavior
 for when both tools are available.
 Grep is built on
 ripgrep
-and uses ripgrep’s regex syntax, not POSIX grep. Patterns that include regex metacharacters need escaping. For example, finding
+and uses ripgrep’s regex syntax. Patterns that include regex metacharacters need escaping. For example, finding
 interface{}
 in Go code takes the pattern
 interface\{\}
-.
-A pattern, glob, or file type that ripgrep rejects returns an error that includes ripgrep’s diagnostic, so Claude can correct the input and search again. Before v2.1.208, Claude Code reported a rejected input as
-No files found
-instead of an error, even when the searched-for text existed in the target files.
+. A pattern, glob, or file type that ripgrep rejects returns an error that includes ripgrep’s diagnostic, so Claude can correct the input and search again.
 Three output modes control what comes back:
 files_with_matches
 : file paths only, no line content. This is the default.
@@ -14567,11 +14548,9 @@ parameter points past the last match for a pattern that has matches, Grep return
 No entries at this offset
 , so Claude widens or resets the offset instead of concluding the pattern doesn’t match.
 count
-: match count per file, followed by a total across all matching files. The total covers every match even when the tool’s
-head_limit
-or
-offset
-parameters truncate the listed per-file entries.
+: number of matching lines per file, followed by a total across all matching files. For a
+multiline
+pattern that can match a line break, Grep counts matches.
 Claude can scope results by file with the
 glob
 parameter, such as
@@ -14867,398 +14846,452 @@ permission rule
 to a settings file, such as a
 PowerShell(git push *)
 deny rule.
-Without one of these, a scoped Bash deny rule leaves the Bash tool available, and Claude Code turns PowerShell off without a warning. A rule that removes the whole Bash tool leaves Claude with no shell tool for 
+Without one of these, a scoped Bash deny rule leaves the Bash tool available, and Claude Code turns PowerShell off without a warning. A rule that removes the whole Bash tool leaves Claude with no shell tool for the session.
+Shell selection in settings, hooks, and skills
+Three additional settings control where PowerShell is used:
+"defaultShell": "powershell"
+in
+settings.json
+: routes interactive
+!
+commands through PowerShell. Requires the PowerShell tool to be enabled.
+"shell": "powershell"
+on individual
+command hooks
+: runs that hook in PowerShell. Hooks spawn PowerShell directly, so this works regardless of
+CLAUDE_CODE_USE_POWERSHELL_TOOL
+.
+shell: powershell
+in
+skill frontmatter
+: runs
+!`command`
+blocks in PowerShell. Requires the PowerShell tool to be enabled.
+Working directory and variables in PowerShell commands
+By default, when a foreground PowerShell command in the main session ends outside your
+working directories
+, Claude Code resets to the project directory. To reset after each command, set
+CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1
+.
+PowerShell commands receive the variables hooks persist through
+CLAUDE_ENV_FILE
+, under the conditions in
+Persisted variables in PowerShell commands
+. Requires Claude Code v2.1.296 or later.
+Exit code 1 from searches and
+git diff
+in PowerShell
+If a
+grep
+or
+rg
+search that matches nothing shows
+Error: Exit code 1
+when Claude runs it in the PowerShell tool, the search didn’t fail. You don’t need to do anything. The error can appear when the search is part of a longer command. For example, when
+rg
+exits with code 1,
+rg foo | Out-Null
+shows the error and
+rg foo
+doesn’t.
+The PowerShell tool can count exit code 1 as a normal result from
+grep
+,
+rg
+,
+egrep
+,
+fgrep
+,
+findstr
+,
+git grep
+, and
+git diff
+. The searches use exit code 1 to report no matches. From
+git diff
+, exit code 1 means the files differ. A command that shows the error when Claude runs it
+counts as failed
+in a skill with
+shell: powershell
+.
+Windows encoding and exit codes
+Redirection with
+>
+and
+>>
+writes UTF-8 files on PowerShell 5.1
+Claude Code encodes text piped to a native command’s standard input as UTF-8
+Claude Code captures error output without ANSI escape sequences
+A command whose child process waits on standard input receives end-of-file instead of hanging
+If
+where.exe
+finds no match, or
+fc.exe
+or
+diff.exe
+finds that the files differ, the result can show
+Error: Exit code 1
+though the command didn’t fail. You don’t need to do anything.
+If a
+robocopy
+exit code from 1 through 7 shows as an error, the copy didn’t fail and you don’t need to do anything.
+robocopy
+exits with code 0 through 7 to report a result, such as fil
 
 ## Source (changelog): https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md
 
 # Changelog
 
-## 2.1.346
+## 2.1.353
 
-- Added `sandbox.allowNewRepositories` for macOS: with it on, sandboxed commands can clone or create git repositories inside your project
-- Added a warning to `claude plugin uninstall` and `/plugin` when a plugin's saved options or secrets may not have been deleted, with what to do next
-- Added `OTEL_LOG_SYSTEM_PROMPTS`, which puts custom and appended system prompts on OpenTelemetry trace spans in terminal and SDK sessions; off by default
-- Added `error.type`, request settings and tool names to OpenTelemetry spans. Failed turns now have the status error, so check dashboards and alerts that count it
-- Added `cc_entrypoint`, the name of the Claude Code app in use, to `metadata.user_id` in requests through an LLM gateway; `CLAUDE_CODE_ATTRIBUTION_HEADER=0` leaves it out
-- Fixed Claude often ignoring your next message after you press Esc on `/compact` or a `!` command, or `/rewind` to a command
-- Fixed "Summarize from here" in `/rewind` losing part of the conversation when you pick a message that comes before an earlier summary
-- Fixed long conversations failing with "Prompt is too long" after a large `CLAUDE.md` changes, and summaries being cut off at the end when the model reaches its output limit
-- Fixed deleting a background session in `claude agents` also deleting a worktree that another session uses, with its uncommitted changes
-- Fixed cloud and self-hosted sessions sometimes running an old message again after you press Stop, and Stop not ending a `/loop` that sets its own pace
-- Fixed subagents ending early, without a result, after they start a Monitor, and sometimes losing their task when they're resumed
-- Fixed commands with a `timeout` over 10 minutes being stopped early in `claude -p`, the Agent SDK and cloud sessions
-- Fixed Claude sometimes undoing your edits to a file it wrote, after you mention only some lines of that file
-- Fixed changes you make in VS Code's diff being dropped when you answer Yes in the terminal, and an edit that waits for your approval being rejected when another agent finishes
-- Fixed the `@` list attaching the wrong file, or none, for some names with non-English letters, symbols or spaces
-- Fixed Grep missing matches at the end of a line in files with Windows (CRLF) line endings
-- Fixed Claude not being able to read part of a Jupyter notebook that's too large to read whole
-- Fixed picking a built-in command such as `/login` in the `/` menu running a skill of the same name
-- Fixed built-in commands such as `/plan` and `/goal` running twice when a new message interrupts a `UserPromptSubmit` hook
-- Fixed Claude not getting a folder's `AGENTS.md` after you `/cd` into it, and `InstructionsLoaded` hooks not firing for a subfolder's `AGENTS.md` when Claude reads a file there
-- Fixed skills with `context: fork` reporting only success when their agent hit `maxTurns`, or when `general-purpose` ran because their agent wasn't loaded
-- Fixed Claude Code telling you to run `/login` when the API refuses a request for another reason, such as a blocked IP address
-- Fixed earlier thinking and the prompt cache being lost when you resume a conversation behind a gateway that has its own names for models
-- Fixed Claude not seeing changes to an MCP server's tools until it reconnects, when the server doesn't declare `tools.listChanged`
-- Fixed an organization's effort cap of `low` or `medium` not applying when `CLAUDE_CODE_EFFORT_LEVEL` is `auto` or `unset`, or effort is a number
-- Fixed Claude still starting workflows after you turn Ultracode off in a conversation that was compacted
-- Fixed `/code-review` of a branch in a shallow clone reporting changes that the branch never made
-- Fixed `claude plugin eval` in a terminal using an `ANTHROPIC_API_KEY` that you declined, instead of your claude.ai login
-- Fixed an extra billed request at startup when `ANTHROPIC_AUTH_TOKEN` holds a Claude apps gateway token outside gateway mode; spend warnings in those sessions now wait for the first reply
-- Fixed `/desktop` failing when you run it before your first message
-- Fixed forking a `/btw` side question with `f` asking the question a second time
-- Fixed `cp` and `sed` asking for permission to edit files in skill, agent, command and `--plugin-dir` folders when they only read them
-- Fixed `claude agents` showing a resumed background session twice, and the error for an outdated session not giving the `claude respawn` command that restarts it
-- Fixed `claude purge` reporting success when it can't read a transcript folder; it now lists the folder and exits with status 1
-- Fixed copied text missing or repeating lines in fullscreen mode when you scroll or drag past the edge while selecting, or make the window shorter
-- Fixed the cursor jumping out of the prompt while you type when an MCP server's form is waiting
-- Fixed mods' floating boxes covering warnings and queued messages, and clicks landing on the wrong row in fullscreen in VS Code's terminal while a mod shows a clickable element
-- Fixed web search failing with a 400 error on Vertex AI when Claude Code doesn't recognize the model ID
-- Fixed requests with tools failing on Bedrock when the endpoint refuses the `eager_input_streaming` field
-- Fixed plugin marketplaces on Bitbucket failing over SSH on a computer that trusts only one of `bitbucket.org` and `ssh.bitbucket.org`
-- Fixed the error for adding an Anthropic web address as a plugin marketplace, which now names the official marketplace to add instead (anthropics/claude-code#64795)
-- Fixed Git over SSH failing in the sandbox despite `allowRead` on your key, when `~/.ssh` or its files are symlinks or `allowRead` also lists `~`
-- macOS: Fixed "Not logged in" at startup and remote MCP servers asking you to sign in again when the keychain is slow, and the keychain locking again after you enter its password
-- macOS: Fixed `sysctl` failing in the sandbox for values that the sandbox allows, such as `hw.ncpu`; ones that it refuses are now left out of the output with no error
-- Linux: Fixed sandboxed commands silently losing what they write to a hidden `~/.ssh`, `~/.aws` or `~/.okta`; most such writes now fail with an error
-- Remote Control: Fixed messages that you type in a terminal being lost when the Claude app opens the same conversation again
-- Remote Control: Fixed each notification starting a turn that fails after your stored sign-in expires, in terminal and `claude -p` sessions
-- Windows: Fixed scripts that Claude pipes to another program in Windows PowerShell 5.1 losing their first command, and mouse hover in fullscreen in older versions of Windows Terminal
-- Windows: Fixed MCP servers added in a terminal missing in VS Code for the same folder, and the other way round
-- Improved npm 12 installs: when npm skips Claude Code's install script, the error now gives the command that fixes it, and `claude` exits with status 126
-- Improved cloud sessions: when your network settings block a site, Claude can now use an allowed official source for the same thing, or ask you to allow the site
-- macOS: Improved home-folder searches to cause fewer "access data from other apps" prompts: Claude's built-in `rg` now skips `~/Library/Containers` and `~/Library/Group Containers`
-- Windows: Improved how soon PowerShell commands start on Bedrock, Vertex and Foundry, and with telemetry off; `CLAUDE_CODE_DISABLE_SHELL_HEAD_START=1` turns this off
-- Changed auto mode to check Claude's edits to scripts that your `PreToolUse` and `PermissionRequest` hooks run
-- Changed `claude -p` with text or JSON output to exit with status 1, not 0, when a skill or custom command can't build its prompt, such as when its shell command fails
-- Changed `claude mcp get` to hide secret header and environment values, such as `Authorization` tokens; scripts that read them now get `[REDACTED]`
-- Changed results of background MCP tools over 50,000 characters to be saved to a file, to use less context; a tool can raise this with `anthropic/maxResultSizeChars`
-- Changed the sandbox on macOS and Linux to keep Claude Code's own program read-only; if your project installs Claude Code or the Agent SDK, run `npm ci` or update that package outside the sandbox
-- Changed `OTEL_LOG_TOOL_DETAILS` to also put the names of the tools offered to the model on OpenTelemetry trace spans
-- Changed `claude plugin validate` to report files in a plugin's `bin/` folder as a note, not a warning, so `--strict` no longer fails on them
-- Changed Bedrock on AWS GovCloud, where `ANTHROPIC_BEDROCK_BASE_URL` names its host, to show long file writes as they're made; `CLAUDE_CODE_ENABLE_FINE_GRAINED_TOOL_STREAMING=0` turns it off
-- Linux: Changed (breaking) the sandbox to start your system's `bwrap` and `socat` even if others come first on `PATH`; managed `sandbox.bwrapPath` and `sandbox.socatPath` pick others
-- Self-hosted runner: Added a daily log warning, from 30 days before the environment secret expires, and a metric with its expiry time
-- Self-hosted runner: Added `claude_code_self_hosted_runner_session_queue_wait_seconds`, how long sessions waited for a runner, to each runner's `/metrics`
-- Self-hosted runner: Added a log line that says what to do when a session can't start because git has no credentials
-- Self-hosted runner: Fixed most cases of a session resumed on a kept disk undoing a teammate's work: if a file its branch added differs or uses a git filter, it starts from its original branch again
-- Self-hosted runner: Fixed a setup or Stop hook running twice at once when user settings list it in the background and project settings in the foreground
-- [VSCode] Added support for MCP servers that ask you to open a link, such as a sign-in page, and for their forms in the panel's old look
-- [VSCode] Fixed Claude's edit missing from an open file, or lost at your next save, when you type in the file at the same time
-- [VSCode] Fixed unsent text in a Claude tab being lost when VS Code restarts its extensions
-- [VSCode] Fixed chats missing from the session list, and blank after a reload, when their prompts begin with a tag such as `
-` and no title was made
-- [VSCode] Fixed a double-click on a collapsed permission prompt's arrow pressing one of its answers
-- [VSCode] Fixed typing `/review` or `/new` running a built-in command instead of your own command of that name
-- [VSCode] Fixed Rewind code deleting or reverting files that only the original session edited, in a session forked at a message sent while Claude was working
-- [VSCode] Fixed session groups disappearing when you change groups in two windows of the same repository
-- [VSCode] Fixed the extension being blocked as modified in Cursor when signature verification is on
-- [VSCode] Fixed selected lines staying attached to your next message in Claude Code's terminal after you close their file (anthropics/claude-code#58886)
-- [VSCode] Fixed voice dictation being off while `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` is set, and its shortcut not working on Hindi, Bengali, Tamil and similar keyboards
-- [VSCode] Fixed session search not finding two-character Chinese, Japanese and Korean words in messages
-- [VSCode] Fixed file links such as `__init__.py` in Claude's replies losing their underscores
-- [VSCode] Improved how quickly chats open when git is slow to start
-- [VSCode] Changed a turn that a window reload interrupts to go on in the mode you sent it in, instead of in Manual
-- [VSCode] Changed the usage bars to warn at the same percentages as claude.ai
+- Skills from MCP servers are now generally available
+- Added `earlier_results` to `claude -p --output-format json`: the answers of earlier turns, when background work starts another turn
+- Added `ctrl+x d` to deny a blocked site or command and go on to the next prompt
+- Added image thumbnails to the fullscreen transcript in Ghostty and kitty, except on third-party providers; click to enlarge, or set `CLAUDE_CODE_IMAGE_THUMBNAILS=0` to turn them off
+- Added tooltips that show a link's address on hover in fullscreen, except on third-party providers
+- Added a hand pointer over buttons and links in fullscreen in Ghostty, kitty and foot, except on third-party providers
+- Added retirement warnings for Claude Opus 4.1, which retires on Bedrock on January 8, 2027 and was retired on Vertex on September 14, 2026; use `/model` to switch
+- Added a Claude in Chrome section to `claude doctor` that shows when your organization's policy disables it and names the policy key
+- Added `claude doctor` warnings on macOS and Linux for Windows-style sandbox paths in your own settings, and for a managed `sandbox.enabled: false` that turns off your own sandbox setting
+- Mods: Added an `{ asApp: true }` option to `$.mcp.call`, to call MCP tools marked app-only (`_meta.ui.visibility: ["app"]`), which stay hidden from the model
+- Fixed an invalid managed `sandbox` value, such as `false`, turning the sandbox on and blocking all sites on macOS (regression in 2.1.352)
+- Fixed a plugin's settings, secrets and data being deleted before managed `pluginRedirects` could move the plugin, when its old marketplace stopped listing it and `forceRemoveDeletedPlugins` was on
+- Fixed subagents starting in an empty folder after the folder Claude Code was started in is renamed or removed (regression in 2.1.348)
+- Fixed `--teleport` refusing to switch to a cloud session's branch after a push from elsewhere, such as GitHub's Update branch: it now takes the session's own last commit (regression in 2.1.348)
+- Fixed `find` commands in the Bash tool that use both `-prune` and `-delete` deleting files in the pruned folder (macOS and Linux); such commands are now refused
+- Fixed `/rewind` overwriting or deleting files that only the previous conversation edited, after `/resume` into a conversation with no checkpoints
+- Fixed `/rewind` restoring the wrong text on macOS and Windows after resuming a compacted session without a restart, and, in resumed sessions, skipping files changed by a prompt you had taken back
+- Fixed Claude overwriting your saved edits to a small file after you @-mentioned other lines of it, and to a Jupyter notebook that you saved while Claude was reading it
+- Fixed `claude purge` deleting memory and other files shared with a similarly named project (it now leaves and lists them), and skipping some subfolders' sessions
+- Fixed sandboxed commands losing the end of an HTTPS download when the server closes the connection first, as it does for Python's `urllib` (anthropics/claude-code#99650)
+- Fixed a queued message, a background task's report or an active `/goal` restarting work you had stopped, on Bedrock, Vertex and Foundry, or with telemetry off
+- Fixed background commands being stopped when the terminal is closed while a session is still moving to the background
+- Fixed Claude missing finished background commands and agent results when you stop background agents with Ctrl+X Ctrl+K
+- Fixed `claude -p` and the SDK returning an empty result when a reply switched to a fallback model partway through
+- Fixed `structured_output` missing from `claude -p --output-format json --json-schema` when background work or another session's message started a later turn
+- Fixed every later message in a conversation failing with an API error after Claude made a tool call with very deeply nested input
+- Fixed every turn failing with a 400 error when the system prompt was only whitespace
+- Fixed Claude writing made-up tool calls and test results when all tools are turned off with `--tools ""`
+- Fixed Claude being told you refused every queued tool call when you said No to one, and, in the desktop app and VS Code, that you refused a running call when you denied another
+- Fixed tool calls that Claude put after a short `sleep` or Playwright's `browser_wait_for` running before the wait ended, which could show Claude a stale page or file
+- Fixed auto mode denying some actions because its safety check failed when it ran on Opus 5
+- Fixed Claude not using an MCP web search or fetch tool in auto mode when settings deny the built-in `WebSearch` or `WebFetch`
+- Fixed file reads and searches that Claude had lined up but not started still asking for approval after you switch to auto mode
+- Fixed auto mode refusing a tool call once, so that Claude had to send it again, after a hook changed that call or an earlier one in the same reply
+- Fixed permission prompts not showing why auto mode asked about a file, Chrome or a workflow
+- Fixed `SubagentStop` hooks being unable to block a subagent that reports through `SubagentHandback` (up to `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP` times); `last_assistant_message` now holds that report
+- Fixed `FileChanged` hooks no longer firing for their `matcher` files after a Bash command ended in a folder outside the project
+- Fixed attached images and files being dropped ahead of newer tool screenshots in long sessions on Bedrock, Vertex, Foundry and gateways, and Claude saying you never attached a dropped image or PDF
+- Fixed idle compaction repeating after every pause, while freeing almost nothing, in sessions with many tools or large instruction files
+- Fixed Claude Desktop's Code tab and cloud sessions saying nothing when automatic compaction keeps failing
+- Fixed MCP tool calls failing with "transport dropped mid-call" or "connection closed" when only an HTTP server's notification stream had dropped, or while waiting for you to answer its question
+- Fixed Claude Code not reconnecting to HTTP MCP servers that answer with errors such as "Invalid session ID" after a restart
+- Fixed a case where an MCP tool call could run twice after an HTTP server rejected another request's credentials
+- Fixed the debug log missing stderr from connected local (stdio) MCP servers
+- Fixed MCP tool list changes being missed while a tool call started just after the server connected was running, and new tools disappearing when an older tool list arrived late
+- Fixed Stop not ending an MCP tool call waiting for its server to restart, or, in cloud, SDK and Remote Control sessions, a Bash command still running after a message interrupted the turn
+- Fixed marketplace and plugin installs and updates failing when git is set up for Git LFS but `git-lfs` is missing; installs now say when files came as LFS pointers
+- Fixed holding Enter after `/plugin`, `/plugin enable`, `/plugin disable` or Uninstall accidentally installing plugins or turning the wrong one on or off
+- Fixed `claude plugin install --config` saying only "already installed" after it saved new option values (anthropics/claude-code#102304)
+- Fixed `claude plugin validate --strict` passing a `commands`, `outputStyles` or `workflows` file in `plugin.json` that never loads because of its extension (anthropics/claude-code#114158)
+- Fixed sometimes being signed out after pressing Ctrl+C at startup, or holding it to quit on macOS, while Claude Code was renewing your login
+- Fixed the saved login not being picked up at startup on macOS when `CLAUDE_CONFIG_DIR` is set in your own settings
+- Fixed Claude Code staying on the Team plan until the next `/login` after an organization moved to Enterprise
+- Fixed organization policy and managed settings not loading behind proxies that reset connections sent with `Proxy-Connection: close` or without ALPN
+- Fixed Bash commands never running where a login file such as `~/.bash_profile` starts another shell with `exec`, and `module load` and `spack load` failing with "command not found" errors
+- Fixed every Bash command in the desktop app's Code tab waiting again for slow login files such as `~/.zprofile`
+- Fixed Grep and Glob answering "No files found" when the session's folder, or a network or WSL folder given as `path`, doesn't exist
+- Fixed web searches failing when Claude wrote an allowed or blocked site as a URL or with a leading wildcard, such as `*.example.com`
+- Fixed WebFetch not saying that it had switched an `http://` address to HTTPS when the site refused the connection (anthropics/claude-code#100990)
+- Fixed `@` finding no files after running `/clear` while a large repository was being indexed, or when a folder in the project's `.claude` gives an I/O error
+- Fixed background sessions being unable to edit files in a git repository with no commits; they now edit the folder directly until the first commit
+- Fixed `ultrathink` being ignored when the prompt starts with a file path
+- Fixed `claude install` reporting success when interrupted with Ctrl+C (it now exits with code 130), and `claude doctor` reporting search as OK when the bundled ripgrep fails
+- Fixed Claude missing cloud scheduled tasks past the first 20 when listing them
+- Fixed `/run-skill-generator` missing an app's existing run skill when started from the root of a monorepo (anthropics/claude-code#81842)
+- Fixed the "bash output unavailable" notice blaming another Claude Code process for every failed read (anthropics/claude-code#89161)
+- Fixed a subagent with `memory` and `isolation: worktree` leaving an empty memory folder in the parent session's directory (anthropics/claude-code#103308)
+- Fixed the sandbox's network prompt going missing after a queued command or message, or a teammate's report, including when several sites were blocked
+- Fixed a fullscreen crash when clicking the blocked command, resizing the window or opening a background session while a sandbox prompt was showing
+- Fixed `claude agents` cutting long questions to one line, and a background session's second question disappearing after the first was answered
+- Fixed instructions meant for Claude showing in the output of commands whose network access the sandbox blocked, and, in the Claude apps, in place of a nested subagent's report
+- Fixed washed-out colors in WSL sessions started from Windows Terminal (anthropics/claude-code#96982)
+- Fixed links such as `http://localhost:3000` breaking when Chinese, Japanese or Korean text follows the port, and non-English text that Claude copied with `pbcopy` in Claude Desktop pasting garbled
+- Fixed vim mode treating a Latin word and the Japanese, Chinese or Korean text next to it as one word (anthropics/claude-code#103206)
+- Fixed `/diff` counting an extra blank line for each file Claude created (anthropics/claude-code#93710), and cutting long repository names in its tabs so that they looked the same
+- Fixed fullscreen mode scrolling on mouse moves in urxvt after the wheel was turned (anthropics/claude-code#110876), and a blank row under full-width tool summaries (anthropics/claude-code#105395)
+- Fixed `/stats` bullets not matching the chart's colors (anthropics/claude-code#85473), and inline code in replies ignoring a custom theme's `permission` color (anthropics/claude-code#73837)
+- Fixed VoiceOver skipping some short replies in screen reader mode in macOS Terminal
+- Fixed VoiceOver reading only part of the first `/` or `@` suggestion you arrow to in screen reader mode in macOS Terminal
+- Fixed VoiceOver not saying the new permission mode in screen reader mode in macOS Terminal, after Shift+Tab or approving a plan or all edits
+- Fixed NVDA skipping parts of yes/no questions in screen reader mode on Windows
+- Agent teams: Fixed `TaskUpdate` not warning when an agent claims a task that is still blocked (anthropics/claude-code#101029)
+- Mods: Fixed a theme set with `$.config.set` not applying until restart, and not showing in the next `$.config.list()` (anthropics/claude-code#102379)
+- Mods: Fixed `$.mcp.call` losing `structuredContent`, `_meta` and long results when no hook may redact them (anthropics/claude-code#115958)
+- Remote Control: Fixed `/usage`, `/goal`, `/rename` and other commands sent to a terminal session while Claude is working showing their answer only after the turn ended
+- Remote Control: Fixed replies appearing only once finished, not as Claude writes them, when telemetry is off (`DISABLE_TELEMETRY` or `DO_NOT_TRACK`)
+- Remote Control: Fixed a prompt for a blocked site or command not reaching your other devices when Remote Control connected after it appeared, or staying there after you quit and resumed the session
+- Windows: Fixed most cases of scripts failing to move files right after you stopped a command in a slow Git repository (regression in 2.1.348)
+- Improved the Bash permission prompt: for an `rm -r` on its own with a relative path, such as `rm -rf build`, it shows the folder the command runs in
+- Improved the prompt after auto mode blocks a command: it shows Claude's description of the command, and comes up only when auto mode gives a reason for the block
+- Improved workflows: in cloud and Remote Control sessions they can continue by themselves after a restart, and a resumed one no longer reruns agents that had finished out of order
+- Improved auto-compact on Bedrock, Vertex and Foundry, and with telemetry off: it no longer starts too late with code or non-English text, and Claude reads messages sent during it right after
+- Improved `claude --resume` in sessions that you used in the desktop app: the app's notes to Claude are now one line, not shown as your own message
+- Improved CPU usage during a turn, most of all with many permission rules
+- Improved the `/claude-api` skill: guides for Managed Agents in C# and for batches and files in Ruby and Rust, and code that fits the current Anthropic SDKs and uses their built-in helpers
+- Changed `x-api-key` on requests with `ANTHROPIC_AUTH_TOKEN` and a custom `ANTHROPIC_BASE_URL`: only `ANTHROPIC_API_KEY`, `apiKeyHelper` or a custom header sets it; set one if your proxy answers 401
+- Changed auto mode to show Claude the block rules from your settings (`permissions.deny`, `autoMode.soft_deny`, `autoMode.hard_deny`), on every provider, so it runs into them less often
+- Changed MCP sign-ins from a link that Claude gives you: after you finish in your browser, Claude Code asks you to confirm, with No selected; sessions that can't ask are sent to `/mcp`
+- Changed the folder trust dialog at launch to show only the folder or repository being trusted, one warning and a docs link, in place of lists of its rules, hooks and settings files
+- Changed the prompt about a site that the sandbox blocked to two short lines under the blocked call; a green line confirms a site that you allowed
+- Changed a sandbox site's "always allow" to end as soon as you delete its rule in `/permissions`, with no restart, in foreground sessions
+- Changed `/background` to ask first when a running sandboxed command would lose its network access
+- Changed web fetches to show as a single tool call, without a subagent row under the prompt or a separate "Message from @web-fetch" line
+- Changed most animations to hold still when your Mac's Reduce Motion setting is on. To bring them back, turn off "Reduce motion" in `/config`
+- Changed dialogs such as `/model` to dim the transcript in fullscreen, except on third-party providers; set `CLAUDE_CODE_DIM_BEHIND_DIALOGS=0` to turn this off
+- Changed invisible characters to show as `U+` codes, which copied text includes, except on third-party providers; set `CLAUDE_CODE_SHOW_HIDDEN_CHARACTERS=0` to turn this off
+- Changed desktop notifications on most claude.ai accounts to show the session's name and the start of Claude's reply; to hide them, turn off "Show previews in local notifications" in `/config`
+- Changed `disableAllHooks`, `disableSkillShellExecution` and `"skipWebFetchPreflight": false` in user settings to win over a project's `.claude/settings.json`, but not over `settings.local.json`
+- Changed `mcp_tool` hooks to block the action they guard in some cases when their server's connection or session is lost; set `"onFailure": "continue"` on the hook to let the action go ahead
+- Changed Claude Code to ask for approval when a gateway's managed settings turn on `sandbox.autoAllowBashIfSandboxed`
+- Changed `claude plugin disable --all` to leave built-in plugins that are on by default alone; if an earlier run turned one off, run `claude plugin enable cc-plugin-
+@builtin`
+- Changed native installs, from January 6, 2027, to stay on their version when a release channel moves back to a release before 2.1.353; `claude install
+` still installs it
+- Removed the long notice shown in the terminal the first time you switch to auto mode
+- Self-hosted runner: Added support for Claude Tag configurations on self-hosted environments through `claude self-hosted-agent-proxy` (public beta, Linux)
+- Self-hosted runner: Added `--hide-token-from-sandbox` (not on Windows), which gives commands in the Bash sandbox a stand-in for the session token
+- Self-hosted runner: Fixed auto mode sessions moving to an older model behind a gateway that answers their safety check with a 403 (regression in 2.1.352)
+- Self-hosted runner: Changed (breaking) git reads without workspace trust to fail on a split index, which `git update-index --no-split-index` undoes, and to refuse to search submodules
+- [VSCode] Added `/plugin install
+@
+` and `/plugin install
+--marketplace
+`, which open that plugin's install step
+- [VSCode] Fixed an open window starting your MCP servers and running SessionStart hooks as often as once a minute after your login expired
+- [VSCode] Fixed Claude on models before Opus 4.8 sometimes repeating an edit because of an editor error that the edit had already fixed (regression in 2.1.337)
+- [VSCode] Fixed a rejected change in a proposed edit being written to the file when the rest was accepted right after, while the editor was busy
+- [VSCode] Fixed a proposed diff appearing to undo the edit you had just accepted over a slow remote connection, and the permission prompt staying open after you accepted each change with its checkmark
+- [VSCode] Fixed Claude trying again to delete a file that you had taken out of an `rm` command in the permission prompt
+- [VSCode] Fixed Claude not knowing that a file it reads has unsaved changes when they could not be saved or Autosave is off
+- [VSCode] Fixed Manual sessions reopening in another mode during planning or when they hold only slash commands, and quick Shift+Tab presses changing the mode that new sessions start in
+- [VSCode] Fixed selected lines you had removed from the message box coming back after a reload, and a prompt Claude had already received coming back when a hook blocked another one
+- [VSCode] Fixed dictation asking you to sign in after you signed in from another tab or a terminal, and the sign-in screen staying up after you sign in to the same account again from a terminal
+- [VSCode] Fixed the new look ignoring `foreground` and `textPreformat.foreground` from your `workbench.colorCustomizations` (anthropics/claude-code#118110)
+- [VSCode] Changed the sandbox's question about a blocked site to show under the command that was blocked, with short answers, in place of a card above the message box
+- [VSCode] Changed Claude's tools for listing your open tabs and reading recent terminal commands to also work with telemetry off, and the first one also on Bedrock, Vertex and Foundry
+- [VSCode] Changed the "Anthropic Console" sign-in to no longer create an API key on most setups. To create one, choose "Anthropic Console (API key)"
+- [Claude Code on the web] Added `with-network-secrets` for cloud environment setup scripts: put it before a command to use the environment's network secrets, such as for your company's own registry
+- [Claude Code on the web] Fixed an automatic check often telling Claude to commit and push while it waited for a subagent that was still working
+- [Claude Code on the web] Improved scheduled task notifications: you can now also be told when a run starts but then fails (usage limits aside), usually once until a run works again
+- [Claude Code on the web] Deprecated connections from cloud sessions to servers that support only DSA or the original Diffie-Hellman: they end on or after January 4, 2027; update such servers by then
+- [Code Review] Added a "Pull request" choice to the cost CSV in Code Review admin settings: one row for each pull request reviewed in the dates you choose, with its review count and cost
+- [Code Review] Changed Code Review to stop looking for errors your compiler or type checker would catch, so its comments focus on bugs that show up when the code runs
 
-## 2.1.345
+## 2.1.352
 
-- Added a way to resume workflows that failed or that you stopped: press `p` in `/workflows`. Agents that had finished don't run again
-- Added Shift-click to select text in fullscreen mode without dragging. Click the start, then Shift-click the end. Works in terminals that pass Shift-clicks to Claude Code
-- Added a notice for subscribers that fast mode draws from usage credits: at startup when it's on, and in `/fast`
-- Added automatic model switching for messages that safeguards flag as cryptanalysis: Fable 5.2 switches to Fable 5.1, and Opus 5.5 to Opus 5
-- Added Workforce Identity (Vertex AI) and Microsoft Entra ID (Foundry) sign-in to `/login`, for organizations managed in Anthropic's Enterprise Admin Console; it replaces gcloud or az
-- Added `permissions.webFetchAllowRulesSkipAsk` to managed settings: Claude then fetches the sites that you allow without asking, even if a rule makes it ask about all others
-- Added the managed setting `sandbox.allowManagedExcludedCommandsOnly`: with it, only admins can exclude commands from the sandbox
-- Added `model` and `context_window.context_window_size` to what tool, permission and Stop hooks receive
-- Added to OpenTelemetry: `canonical_model`, which names a model the same way on every provider, each request's cost and context window size, and an event for plugins that don't load
-- Added warnings on Bedrock and Vertex when your region settings don't fit your model, or when only some of your model settings have `[1m]`
-- Fixed `npm install` on Node.js 18 and 20 installing 2.1.197, a version from June: unless you pin a version, you now get the current one
-- Fixed conversations staying stuck on "Prompt is too long" when your MCP tools are too large for one request (anthropics/claude-code#102389)
-- Fixed MCP servers being skipped for up to 15 minutes after you correct their settings, and long calls to local MCP servers timing out when your computer wakes from sleep
-- Fixed an unrelated program sometimes being ended when Claude Code stops a local MCP server, on macOS and Linux
-- Fixed plugins being uninstalled after a rename when their marketplace can't be read, and no longer loading after a marketplace's update brought a bad `marketplace.json`
-- Fixed `claude plugin install` failing for official plugins on a computer where you had never opened Claude Code
-- Fixed plugin marketplaces on Bitbucket failing over SSH after Bitbucket's move from bitbucket.org to ssh.bitbucket.org
-- Fixed `/model` on Bedrock, Vertex and Foundry leaving you on a model that your account can't use, and hiding other versions of the model you're on
-- Fixed `/model` showing and running the wrong default model for Enterprise members who had saved a model, when their admin had set a default
-- Fixed resumed conversations behind an `ANTHROPIC_BASE_URL` gateway switching to another model ID, which could make your next message fail
-- Fixed rewind overwriting your own changes to a file after Claude's edit to it was refused
-- Fixed pictures and documents being removed from the conversation without notice when the API refuses one
-- Fixed background hooks failing silently: you now see when one fails, and Claude gets the message of an `async` hook that exits with code 2
-- Fixed hooks in a project's settings getting the wrong `$CLAUDE_PROJECT_DIR` after `/cd`, and a CLAUDE.md that a `SessionStart` hook creates not being read
-- Fixed rules in `~/.claude/rules` being ignored when that folder has a link that Claude Code can't read
-- Fixed worktree sessions and subagents refusing ordinary Bash commands, such as loops and `source`
-- Fixed Bash commands of parallel subagents waiting, sometimes for minutes, in repositories where `git status` is slow
-- Fixed subagents in a scheduled task getting the whole task and sometimes doing all of it (anthropics/claude-code#115578)
-- Fixed subagents' worktrees staying locked after their background work ended, or being deleted when a message arrived as the subagent finished
-- Fixed Claude waiting for background agents that had already finished, after you rewind, retry or edit a message
-- Fixed Stop and Esc not ending a command that the "Send now" button had moved to the background
-- Fixed `/stop` typed in `claude agents` starting a new session; it now tells you to open the session you mean and run `/stop` there
-- Fixed long background sessions stalling on the first turn after a restart
-- Fixed `/code-review` asking for permission at every read when the branch or commit isn't checked out
-- Fixed "Unknown skill" errors when Claude calls a skill it just saved with Write or Edit in an existing skills folder
-- Fixed auto mode blocking ordinary work as if it were a way around tools that Claude Code itself had turned off, such as PowerShell on Windows
-- Fixed Claude still saving memories in an open conversation after you turn auto-memory off
-- Fixed `claude purge` reporting success while leaving data behind when `~/.claude/projects`, or a project's folder in it, is a symlink; it now exits with status 1 and lists what to delete by hand
-- Fixed high memory use at each prompt in sessions where Claude edits very large files
-- Fixed small or narrow windows hiding the selected option in questions and `/model`, "don't ask again" in prompts for MCP tools, and long setting names in `/config`
-- Fixed copied text being repeated or out of order when you scroll while selecting in fullscreen mode
-- Fixed macOS asking for access to your folders for no clear reason when you start Claude Code in your home folder
-- Fixed sandboxed commands sometimes not starting on Linux when a folder they can't write to is inside one they can't read (anthropics/claude-code#111621)
-- Fixed `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB` on Linux stopping Bash from loading `~/.profile`
-- Fixed `/voice on` being refused as an unknown mode (anthropics/claude-code#113361)
-- Fixed an `opusplan` row from the `modelPicker` setting not showing in `/model` (anthropics/claude-code#89690)
-- Fixed OpenTelemetry's active time counting the time that a computer slept during a reply (anthropics/claude-code#109242)
-- Fixed cloud and Remote Control sessions sometimes waiting forever on a permission prompt, ignoring a model switch, or replacing the permission mode you picked
-- Remote Control: Fixed sessions ending after one refused request on a computer whose clock is ahead, and `claude remote-control` writing screen codes into log files
-- Remote Control: Fixed a session keeping its old name when you rename it while the terminal or VS Code is closed
-- Windows: Fixed garbled command output in Japanese, Chinese and Korean, and slow downloads and zip commands in PowerShell
-- Windows: Fixed subagents and workflows failing when your computer wakes from sleep
-- Improved startup: the prompt can now appear up to 2 seconds sooner
-- Improved screen reader mode: MCP questions and forms, tabs and `/diff` now say what's selected, and Ctrl+C clears the text field in prompts
-- Improved screen reader mode: Up and Down move through the `/` and `@` suggestions, and Enter runs a command only if you arrow to it or type its full name
-- Improved automatic session titles: they now name the goal of the work
-- Improved costs behind an `ANTHROPIC_BASE_URL` proxy: status lines of subagents now use far fewer tokens
-- Changed plan mode: Claude now decides whether to use Explore and Plan agents, and suggests plan mode only when the right approach is unclear
-- Changed what happens after Claude asks you a question: other actions that it had planned in the same reply no longer run, and Claude decides again with your answer
-- Changed auto memory: Claude can again act on a go-ahead that you asked it to remember, such as "always push after you commit", without asking each time
-- Changed `/release-notes` to `/changelog`, which shows what's new since your last update and can be searched; the old name still works
-- Changed `claude login` and `claude logout` to point you to `claude auth login` and `claude auth logout`, instead of starting a session
-- Changed auto mode to ignore approvals from hooks of skills, commands and agents; hooks in your settings and plugins can still approve
-- Changed auto mode to check sandboxed Bash commands like any other: `sandbox.autoAllowBashIfSandboxed` no longer approves them, and an ask rule on all of `Bash` asks for them too
-- Changed `/model` on Bedrock and Vertex to also list versions older than one pinned with a setting such as `ANTHROPIC_DEFAULT_OPUS_MODEL`; use `modelPicker` to set your own list
-- Changed macOS managed preferences profiles: `cleanupPeriodDays` and `desktopSessionCleanupPeriodDays` under `Settings` are ignored again, as before 2.1.341. Set them outside `Settings`
-- Changed computer use on macOS: when you type a new prompt, Claude can again use the apps that you allowed in the last 24 hours
-- Changed the sandbox to look for `@anthropic-ai/sandbox-runtime` on your PATH; if Java tools lose the network, reinstall it with `--prefix ~/.npm-global`
-- Changed (breaking, since 2.1.283) managed `sandbox` settings that hold an invalid value: they're no longer ignored, and can restrict commands or stop startup. `claude doctor` lists most such values
-- Changed for Workforce Identity admins: before people update, register the redirect address that ends in `/gateway-sign-in/callback` with your identity provider, or they can't sign in
-- Changed for Claude Desktop admins: when only `allowedWorkspaceFolders` turns the sandbox on, sandboxed commands in the Code tab can again read saved SSH and cloud logins
-- Windows: Changed `claude purge` to leave data in place and exit with status 1 in a few setups, such as `~/.claude` linked to a network share; its output lists what to delete by hand
-- Self-hosted runner: Added log lines and metrics on how long each step of a session's start takes, and on tool calls that a failing `PreToolUse` hook didn't check
-- Self-hosted runner: Added warnings when Anthropic stops trying to start a runner for a session, and when `--exec-path` names a file that can't be run
-- Self-hosted runner: Fixed sessions with `--push-outcome-on-release` losing their commits after a slow push
-- Self-hosted runner: Fixed runners exiting on output that they can't handle, and taking sessions with no usable temporary folder; those with a work order now keep trying to register
-- Self-hosted runner: Changed resumed sessions on a kept disk with `--push-outcome-on-release`: old copies of files can undo a teammate's work when you commit. Use a new disk for each session
-- Self-hosted runner: Changed (breaking) what Claude Code passes to git. If you put your own `git` script in git's place and it blocks what it doesn't know, sessions and plugin installs can fail
-- Self-hosted runner: Changed (breaking) who can edit a runner's `--base-dir` on macOS and Linux: other sandboxed sessions must start in it, or allow it in user or managed settings
-- Self-hosted runner: Changed (breaking) runners with `--hooks-dir`: the runner or a session can now fail to start if that folder hangs or errors for 60 seconds
-- Self-hosted runner: Changed (breaking, in 2.1.283) a wrapper's `--system-prompt` or `--append-system-prompt` text to add to the server's prompt. To replace it, use the flag's `-file` form
-- Self-hosted runner: Changed (breaking, since 2.1.283) Anthropic-managed git behind a proxy that inspects TLS: set `GIT_SSL_CAINFO` to its CA file, since `GIT_SSL_NO_VERIFY` may no longer be enough
-- Self-hosted runner: Changed `--push-outcome-on-release`: a slow push can hold its session for up to 15 minutes. Give a runner at least 110 seconds to stop
-- Self-hosted runner: Changed on-demand runners: they keep trying to register, and `/healthz` doesn't answer meanwhile. Give a liveness probe two minutes or more
-- Self-hosted runner: Changed background hooks in the host's `settings.json` to run even if a project lists the same hook; list it in one place, or it can run twice
-- Self-hosted runner: Changed log lines that your alerts may match: look for `account workload drained` when a runner exits, and for `RefreshToken call:` and `IssueSessionToken call:`
-- [VSCode] Added tools that let Claude see your recent terminal commands with their output, and list your open tabs; permission rules can make each ask, or turn it off
-- [VSCode] Fixed pressing Enter twice, after typing a message under a permission prompt, approving the request
-- [VSCode] Fixed the session list starting your MCP servers and running your session hooks each time a window opens
-- [VSCode] Fixed the window freezing when Claude reads part of a very large file
-- [VSCode] Fixed `/model` typed in the Claude panel not saving the model for new chats
-- [VSCode] Fixed the model picker on Bedrock, Vertex and Foundry leaving you on a model that your account can't use
-- [VSCode] Fixed a chat taking the keyboard from the file or chat you type in when its permission prompt closes by itself
-- [VSCode] Fixed sign-in to your company's organization being refused while you're signed in to another one, and an MCP server's "Reopen sign-in page" leading to a dead page
-- [VSCode] Improved CPU use while Claude replies, and how fast long, compacted sessions open
-- [VSCode] Improved permission prompts and questions in a short chat panel: No and Submit are less often out of view
-- [Claude Code on the web] Added a message box to a running subagent's panel in most new cloud and Remote Control sessions (Remote Control needs Claude Code v2.1.339 or later)
-- [Claude Code on the web] Added a "Retry on any runner" option for admins when a queued session in a self-hosted environment is being kept off runners that already failed it
-- [Claude Code on the web] Fixed Add repository in a cloud session showing nothing in the side panel while Claude is working; the repository you pick now appears there right away
-- [Claude Code on the web] Improved /autocompact: the size you set is now saved for most of your later cloud sessions on the same model (in a terminal or VS Code, this needs v2.1.340 or later)
-- [Claude Code on the web] Improved one-time, Run now and API-triggered scheduled task runs: most that hit a temporary problem while starting are now retried instead of failing
-- [Claude Code on the web] Improved the card shown when Claude can't access a repository you want in a cloud session: it can now name it, and "See how to fix" opens a check of your GitHub access
-- [Claude Code on the web] Improved the message when repositories or branches can't load because your GitHub email is unverified: it now links to GitHub's email settings
-- [Remote Control] Added the Fast mode switch to the model menu at claude.ai/code, shown in sessions where fast mode is available (requires Claude Code v2.1.340 or later)
-- [Claude Tag] Changed Claude Tag in Slack from beta to generally available on Team and Enterprise plans
+- Added `/code-review --stack` to review a branch and those it is stacked on in one run, with findings grouped by branch. With `--comment`, each finding goes to its own branch's pull request
+- Added support in settings files for deny and ask rules on one parameter of an MCP tool, such as `mcp__github__create_pull_request(repo:acme*)`
+- Added `pluginRedirects` managed setting: organizations can move users from a plugin to a vetted copy in a marketplace they manage, keeping its enabled state and non-secret options
+- Added tabs to `/diff` for your session's repositories, such as one added with `/add-dir`, and `/diff` support for sessions started in a folder that holds several repositories
+- Added `sandbox.network.allowLocalPorts` to let sandboxed commands on macOS connect to specific localhost ports
+- Added fast mode (`/fast`) on Claude Models on Google Cloud (Anthropic managed), except in Claude Desktop, for Opus 5.5 and the newest Fable; it falls back to standard speed if refused
+- Added `OTEL_LOG_TOOL_NAMES` to log MCP, skill and plugin names, without tool inputs, in OpenTelemetry's tool, `skill_activated` and `plugin_loaded` events
+- Added Rust to the `/claude-api` skill: in Rust projects, Claude now uses the Anthropic SDK for Rust instead of suggesting cURL
+- Added a warning at startup when `CLAUDE_CONFIG_DIR` starts with `~`: it isn't expanded, so each project gets its own config folder
+- Added warnings to `/doctor` and `claude doctor` when macOS's file-watching service uses too much memory or your shell is slow to start even without its startup files
+- Fixed Claude in Chrome replacing a page you were filling in more often than before when you asked for another website after `/compact` (regression in 2.1.349)
+- Fixed git commands asking every time below a home folder that is a git repository: the prompt now names a command that lets you trust that repository and end the questions (regression in 2.1.349)
+- Fixed `builtin: not found` lines in Bash output when `CLAUDE_CODE_SHELL` is a wrapper script that starts a plain `sh` (regression in 2.1.348)
+- Fixed Bash commands that set a shell variable, such as `X=1; ls`, briefly asking for permission (or being refused with `-p`) early in a session (regression in 2.1.333)
+- Fixed npm updates replacing a working Claude Code with one that doesn't start when the download was cut off
+- Fixed headless, SDK and cloud sessions losing their earlier conversation on resume, for example after an empty message or a background job's report
+- Fixed a message being lost when you sent it after `/clear` while Claude was working
+- Fixed Claude being told that a command or edit was rejected when you pressed Esc after it had started, which could make it do the work twice
+- Fixed workflow agents starting over from the beginning after a usage limit reset, or when you resumed the workflow; they can now continue from where they stopped
+- Fixed `claude -p` results holding only the last part of Claude's answer, or nothing when the reply ends in thinking (anthropics/claude-code#117290, anthropics/claude-code#117229)
+- Fixed removing a worktree deleting the files of a disk or folder mounted inside it (Linux and WSL)
+- Fixed `claude purge` deleting the sessions of another project with a similar path, such as `my_app` when purging `my-app`; any memory that the two share is still deleted
+- Fixed moving a session to the background, with `←`, `/background` or the exit dialog, losing a conversation that was never saved to disk; the session now stays open and says why
+- Fixed a background copy made with `claude --bg --resume
+` losing its conversation when restarted before its first turn
+- Fixed one very long message making every later message fail with "Prompt is too long" on Bedrock, Vertex, Foundry and gateways, and with telemetry off
+- Fixed very long sessions' transcripts growing by gigabytes, and resuming slowly, because every compaction saved another list of all tool calls
+- Fixed Claude Desktop sessions overwriting the signed-in account in `~/.claude.json`, which could switch a terminal or VS Code session on the same machine to another account or organization
+- Fixed being signed out when another program starts Claude Code and stops it right after its first answer, while your login is being renewed
+- Fixed skills synced from claude.ai failing with "Unknown skill" after another session renewed the login, and synced plugins disappearing on a computer signed in to two accounts or organizations
+- Fixed claude.ai connectors still showing as needing authentication in new sessions after you signed in to them again on claude.ai
+- Fixed an expired claude.ai login showing "This session belongs to another account" when a Console key or `ant auth login` profile is also saved
+- Fixed an ended subscription being reported as "Your organization has disabled Claude subscription access", or by `/model` as a raw "OAuth authentication is currently not allowed" error
+- Fixed some subscription logins showing as "Claude API", and messages blaming your organization for a spend limit or a usage credits setting that is your own
+- Fixed Claude apps gateway sessions defaulting to Opus 4.7 and Sonnet 4.6 instead of the newest Opus and Sonnet that the gateway offers
+- Fixed the Default, `opus` and `sonnet` models failing every turn when an `ANTHROPIC_BASE_URL` gateway refuses the newest model; turns now move to the previous one
+- Fixed `claude --agent` failing on the Claude API, Bedrock, Vertex and Foundry when the agent's `model: opus` (or another family) isn't available; it now steps down to an older model
+- Fixed tool calls failing with a missing parameter behind gateways that send a call's whole input at once instead of in pieces (anthropics/claude-code#117301)
+- Fixed `CLAUDE_CODE_EXTRA_BODY` failing all prompts when it turns thinking off on a model that allows it, and WebFetch and prompt hooks on one that refuses its `thinking` (anthropics/claude-code#99832)
+- Fixed background subagents in the desktop app, VS Code, `claude -p` and the SDK not resuming, after their command or Monitor finished, until the main conversation's first turn ended
+- Fixed a subagent refusing to continue after Claude stopped it, because it was told you had rejected its command
+- Fixed programs started by a stopped subagent staying alive, and a subagent's result getting lost after another agent messaged it, on Bedrock, Vertex and Foundry, or with telemetry off
+- Fixed a stopped teammate still running its queued tool calls
+- Fixed sessions still showing as needing input after you answered Claude's question while a background agent was running
+- Fixed cloud sessions starting a turn by themselves right after you press Stop because a notification was waiting; it is now read after your next turn
+- Fixed Remote Control messages going unanswered while the `/remote-control` dialog was open, and file links in Claude's replies not opening over Remote Control after Claude changed into a subfolder
+- Fixed wake-ups that Claude schedules for itself often running as a `/loop` that nobody started
+- Fixed `/goal` running past a turn limit such as "or stop after 20 turns", or stopping short of it
+- Fixed plan mode asking you to approve a blank plan when Claude hadn't saved the plan to its file, and losing a picture pasted into the approval prompt when you approved the plan
+- Fixed a plan approved with "clear context" starting without Claude being told its working directory, model, tools, agents and skills
+- Fixed the first turn after `/goal`, a `!` command or an MCP prompt starting without plan mode's instructions
+- Fixed `/compact` and auto-compaction erasing the messages on screen in the classic renderer; they now stay in scrollback, except in screen reader mode
+- Fixed the spinner and elapsed time freezing in fullscreen on macOS and Linux after a file edit or after scrolling away and back
+- Fixed the `/` menu closing when typing a command or skill name with accented, Japanese, Chinese, Korean or Cyrillic letters
+- Fixed letters going missing after some emoji, and background sessions redrawing the whole pane at every small change, in tmux 3.7
+- Fixed an unknown-command error repeating in a loop after `source ~/.zshrc` or `source ~/.bashrc` when mise is set up
+- Fixed Grep on macOS repeating a finished search, and sometimes losing its matches, when a file in the folder is stored only online
+- Fixed built-in tool calls being refused when a `PreToolUse` hook in managed settings returned `updatedInput` with a field the tool doesn't have
+- Fixed plugins enabled by server-managed settings loading without their MCP servers, skills or agents in VS Code and the desktop app when those settings weren't cached
+- Fixed server-managed `autoCompactWindow` being ignored in sessions that start without cached managed settings; running sessions now also follow changes to a managed window
+- Fixed `/reload-plugins` not restarting a plugin's local MCP server that had failed to start, and mouse clicks not moving the cursor in a plugin's input field (anthropics/claude-code#116701)
+- Fixed `/sandbox exclude` being refused when `--settings` turns the sandbox on (anthropics/claude-code#98592), and `claude doctor` printing nothing when a macOS sandbox blocks the Keychain
+- Fixed Claude repeating a connector's action, such as sending an email, when a new message from you cut it off
+- Fixed Claude still saving memories in a conversation resumed with auto-memory turned off by `CLAUDE_CODE_DISABLE_AUTO_MEMORY` or `--safe-mode`
+- Fixed Claude not seeing why a command was flagged after you answer No to a dangerous `rm`, or to auto mode's prompt after repeated blocks, on Opus 5.5 and later models
+- Fixed `claude -p --input-format stream-json` failing with "This model does not support assistant message prefill" when a user message with empty `content` followed a reply
+- Fixed `claude setup-token` printing its token with a line break in narrow terminals, which made a copied token fail to sign in
+- Windows: Fixed conversation history losing messages when antivirus, backup or sync software briefly locked the transcript file
+- Windows: Fixed programs such as `tail`, `grep` and dev servers running on after a Monitor or `npm run` was stopped
+- Windows: Fixed Glob and Grep finding nothing for a pattern such as `src/*.ts` when searching a folder below the working directory
+- Windows: Fixed rows shifting one column further left on each line after opening a background session, until the window was resized
+- Improved reliability on recent macOS versions, where pasting text into the terminal could make the system end a session
+- Improved `/model` behind a Claude apps gateway: it now shows the Opus, Sonnet and Haiku versions that the gateway offers
+- Improved `/mcp` to list a project's `.mcp.json` servers that are pending approval or were rejected, with what to do about each
+- Improved auto mode on Bedrock, Vertex, Foundry and gateways: the safety check of a subagent's actions now reads your recent messages
+- Improved Node's `fetch` and `https` in the macOS and Linux sandbox: when they can't reach an allowed host, Claude is told to retry with `NODE_USE_ENV_PROXY=1`, which sandbox auto-allow now accepts
+- Windows: Improved Grep and Glob speed by reusing one search process, including on Bedrock, Vertex and Foundry; to opt out, set `USE_BUILTIN_RIPGREP=0` with `rg` on `PATH`
+- Updated Claude apps gateway defaults: to stay on an older Opus or Sonnet, set `ANTHROPIC_DEFAULT_OPUS_MODEL` or `ANTHROPIC_DEFAULT_SONNET_MODEL`
+- Changed `/code-review` in `claude -p` and VS Code, on Opus 5.5 and Fable below max effort, to look for missed bugs and hide minor findings; `--include-nits` or `--include-pre-existing` shows them
+- Changed auto mode to block a recursive delete that its safety check flags even if an ask rule covers it, where you can allow a blocked command; the rule's prompt opens once you allow a retry
+- Changed fullscreen scroll acceleration to be off by default in Terminal.app, Ghostty and Rex; set `wheelScrollAccelerationEnabled` to `true` to turn it back on
+- Changed commands over a minute old to move to the background when a subagent has a message, on Bedrock, Vertex and Foundry, or with telemetry off (not in `claude -p` or on self-hosted runners)
+- Changed `PostToolUse` hooks to see an empty success, with no output, for a command moved this way; `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` avoids this but turns off all background tasks
+- Changed Pro, Max and Ultra sessions with custom certificate or TLS settings: some model requests now use paths under `/v1/messages/`. Proxy rules should match the `/v1/messages` prefix
+- Changed soon (January 5, 2027 or later): all paid subscriptions behind a proxy or custom CA will send some requests to paths under `/v1/messages/`. Proxy rules should match the `/v1/messages` prefix
+- Changed subscriptions to events from MCP servers to no longer end after 30 minutes in Remote Control, VS Code and Claude Desktop sessions
+- Changed the folder trust question in `claude remote-control` and `claude ultrareview` to a menu that starts on No
+- Changed `claude plugin list --json` to show `${user_config.*}` placeholders for a plugin's `.mcpb` or `.dxt` server, as it does for other plugin servers
+- Changed the Artifact tool to publish pages and files of up to 32 MiB, up from 23 MiB
+- Changed auto-compact in Claude Desktop's Claude tab on third-party providers to a 500K window on Sonnet 5.5 and Haiku 5.5 (was 1M); admins can set `autoCompactWindow` to change it
+- Removed the experimental `CLAUDE_CODE_ENABLE_XAA` sign-in for MCP servers (`claude mcp xaa`, `--xaa`, `oauth.xaa`, `xaaIdp`); these servers now use normal OAuth sign-in in `/mcp`
+- Self-hosted runner: Added log warnings for a broken `managed-mcp.json`, invalid managed settings, `mcpServers` in `settings.json` (ignored there), and a host's MCP server that fails or needs a sign-in
+- Self-hosted runner: Changed (breaking) log text, so update your alerts. `may be severed` and `NOT reaching the child` are gone; look for `WARNING` lines with `NOT delivered` or `never acked`
+- Self-hosted runner: Changed (breaking) `EnterWorktree`, with workspace trust, to refuse a submodule or a repository the session didn't start with; use `cd`, or add `--add-dir
+` in your wrapper
+- [VSCode] Added a warning in the last 3 days before your sign-in expires, with a link to sign in again
+- [VSCode] Fixed "string not found" after changing a proposed edit of text with direction marks, such as Hebrew or Arabic (regression in 2.1.349)
+- [VSCode] Fixed a session leaving Manual mode when reloaded or reopened after another mode was picked in a different session
+- [VSCode] Fixed code typed into a leftover tab of a proposed edit, such as one opened from Search, being lost when you saved it; that tab is now read-only
+- [VSCode] Fixed a proposed edit being rejected and your own changes to it lost when you clicked Claude Code's terminal tab, then closed the diff tab and chose Save
+- [VSCode] Fixed some prompts being lost when the window reloaded while Claude Code was starting, and the "stopped responding" notice hiding unsent text
+- [VSCode] Fixed a chat that stopped at the usage limit starting a turn by itself after the window reloaded
+- [VSCode] Fixed chats failing to start with "toUpperCase is not a function" when certain other extensions are installed (anthropics/claude-code#116393)
+- [VSCode] Fixed a false "Diffs didn't load" warning, and a false plugin warning on tool calls, after a remote window was minimized
+- [Claude Code on the web] Added a warning when the GitHub repository you pick for a cloud session is one your GitHub account may not be able to access or push to
+- [Claude Code on the web] Added a "Skip for now" button to the GitHub step of cloud session setup for some Team and Enterprise members, who before couldn't continue without connecting GitHub
+- [Claude Code on the web] Fixed editing a message, Rewind and side chats often failing in cloud sessions that had stopped while idle; they now usually start the session again
+- [Claude Code on the web] Fixed some cloud sessions starting with repositories missing when the first clone was interrupted; the session now usually clones them again
+- [Claude Code on the web] Fixed an MCP server's form, which asks for your input, disappearing when you reload a cloud session's page, or not showing if you open the session while it waits
+- [Claude Code on the web] Fixed some cloud sessions looking idle in the sidebar while Claude waited for a build or test run it had started in the background
+- [Claude Code on the web] Changed scheduled tasks whose model your organization turned off: a Sonnet task, for example, now usually runs on the newest allowed Sonnet instead of switching to Opus
+- [Claude Tag] Added effort control in Slack: mention Claude with `!effort` and a level, such as `!effort xhigh`, to set how hard it works in that thread
+- [Claude Tag] Added path patterns to allowed domains in access bundles, so admins can allow only some paths on a domain
+- [Code Review] Fixed some new pull requests never getting a review when Claude didn't receive the notice that they opened; a label, reviewer or edit soon after can now start one
 
-## 2.1.341
+## 2.1.351
 
-- Added `customHeadersHelper`, a setting for a command that adds HTTP headers to model requests, for gateways that need a short-lived token
-- Fixed sessions starting in auto mode when `"defaultMode": "default"` is at the top level of your managed or user settings; they now start in manual mode
-- Fixed plugins and skills from your claude.ai account not syncing when `DISABLE_TELEMETRY` or `DO_NOT_TRACK` is set, or when your editor's telemetry is off in VS Code
-- Fixed remote MCP servers asking you to sign in again after several sessions used them at once, and your answer to a server's question sometimes being lost
-- Fixed images sometimes being dropped from the conversation
-- Fixed compaction failing in conversations with many large images, and some turns that read many large files ending with "Autocompact is thrashing"
-- Fixed scheduled tasks sometimes running in several sessions at once, or not running in a background session that was restarted
-- Fixed background sessions sometimes repeating their first prompt or a tool call after a restart
-- Fixed background sessions on macOS losing their sign-in and network access after you log out of your Mac; they now restart the next time you open `claude agents`
-- Fixed auto mode denying some actions on models such as Sonnet 5.5 and Haiku 5.5; its notice about billed safety checks now waits for your answer
-- Fixed "Always allow" rules being asked for again after you accept a plan in the desktop app or an IDE
-- Fixed resumed sessions sometimes missing earlier messages in `claude -p`, and refusing edits to files that hadn't changed
-- Fixed `claude -p` printing a blank line, instead of the error, when a built-in command such as `/compact` fails
-- Fixed `/model` and `/fast` sometimes saying that fast mode is on when it isn't
-- Fixed memory growing by a gigabyte or more when Claude edits large files many times in one turn, in the desktop app, VS Code and `claude -p`
-- Fixed Claude working outside its worktree after you rewind or edit a message in the desktop app
-- Fixed Claude's `pkill` commands on macOS sometimes ending other sessions in the desktop app
-- Fixed `claude doctor`, `claude update`, `/status` and plugin installs hanging for up to 10 minutes when npm or git doesn't respond
-- Fixed freezes when you expand a very large diff, import another agent's settings with thousands of MCP servers, or change thousands of files that a `FileChanged` hook watches
-- Fixed finished subagents not getting your messages after you move a session to the background
-- Fixed the agents view forgetting your `/model`, `/effort` and `/fast` choices for new sessions after an update
-- Fixed failed Xcode, Swift and Android Gradle test runs not being marked as failed when their output was piped through another command
-- Fixed Claude Code sometimes undoing another program's edit to `settings.json`, and deleting mistyped permission rules before it could warn you about them
-- Fixed MDM and `managed-settings.json` rules, except `cleanupPeriodDays`, being ignored when server settings hold nothing valid; they can now stop startup (`sandbox.failIfUnavailable`)
-- Fixed settings in a macOS managed preferences profile being ignored when they're under a `Settings` key; a `cleanupPeriodDays` there now deletes older conversations
-- Fixed Vertex requests being refused since 2.1.340 when your credential file names your own token service; if they still are, set `CLAUDE_CODE_GOOGLE_CREDENTIAL_HOSTS` to its host in the environment
-- Fixed Bedrock requests failing in the desktop app on networks that need a proxy, when your AWS profile assumes a role
-- Fixed `claude --teleport` not accepting session links, and `/teleport` asking you to sign in again when it didn't need to
-- Fixed `/code-review` not following a repository's REVIEW.md in cloud sessions
-- Fixed cloud sessions sometimes leaving a message unanswered, ignoring Stop, or bringing back a message that a rewind had removed
-- Fixed Claude in Chrome switching to another session's browser, and saying that no browser is connected when the connection had stopped answering
-- Fixed the terminal being left unusable when `claude attach` is killed, and the keyboard staying stuck after another program exits; pressing Enter now brings it back
-- Fixed words like "down" or "escape" acting as keys in menus and questions when you type quickly or dictate
-- Fixed fullscreen mode sometimes not copying the text you selected, and not following new output after you scroll to the bottom
-- Fixed missing items in very long lists, tables inside lists showing as plain text, and Hindi, Bengali and similar text being cut at the right edge of the window
-- Remote Control: Fixed the connection ending after one refused request, and Claude starting again by itself after you press Stop all tasks
-- Remote Control: Fixed session titles changing after a reconnect, and new names not reaching VS Code or the Claude apps
-- Remote Control: Fixed phones and the web not telling you when a safeguard switched the conversation to another model
-- Windows: Fixed commands that Claude runs continuing after you quit the app, and background commands after you rewind
-- Windows: Fixed folders that you trusted in VS Code being asked about again in a terminal, and the other way round
-- Improved compaction speed: `/compact`, auto-compact and `/rewind` now write the summary directly, without a draft first
-- Improved how quickly plugins load when you have many, especially on Windows
-- Improved the agents view: while it's open, agents that have finished usually stay ready for up to 4 hours instead of one
-- Improved plan approval: if you start typing while "Yes" is selected, your words now go to Claude as feedback
-- Improved Linux and WSL: Claude Code now says why when the sandbox can't start
-- Improved cloud sessions: Claude can now tell when your network settings blocked a site, so it's less likely to try other sites
-- Improved managed settings: turning auto mode off for your organization now also applies to running sessions, soon after they next enter auto mode
-- Changed sandboxed commands to no longer read saved SSH, cloud and similar logins by default; allow one with `sandbox.filesystem.allowRead`, or all with `sandbox.credentials.preset` set to `"none"`
-- Changed for Claude Desktop admins: hiding saved logins is paused in Desktop, except with telemetry off, or on third-party providers where Claude Code's own settings turn on the sandbox
-- Changed for Claude Desktop admins: to keep access, set `sandbox.credentials.preset` to `"none"` in managed settings; without `parentSettingsBehavior: "merge"`, any setting there turns the sandbox off
-- Changed demo mode (`IS_DEMO`) and background sessions to ask for folder trust; to skip it, set `projects["
-"].hasTrustDialogAccepted` to `true` in `~/.claude.json` (use `/` in Windows paths)
-- Changed Claude to ask before it uses a worktree of another repository, such as a submodule, that you haven't trusted
-- Changed `claude -p` to stop before continuing another account's or API key's session (rolling out). `--allow-account-switch` or `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` lets it continue
-- Changed auto mode to tell Claude to stop only the programs it started, unless you ask it to stop another
-- Changed claude.ai connectors that your organization limits: tools without a setting of their own now ask before every use
-- Changed how MCP sign-in picks its local port: if your provider accepts only one port, set it with `--callback-port`
-- Changed the "You should know" plugin to show notes less often
-- Changed key hints in dialogs to lower case, such as `enter to confirm`; update any scripts that look for the old text
-- Gateway: Changed the gateway to start with a warning, instead of not starting, when a `desktop` setting is one that Claude Desktop has removed
-- Windows: Changed Bash to refuse most commands whose backslashes a `PreToolUse` hook doubled. Remove such a hook: since 2.1.340 it isn't needed, and it can make `rm` delete the wrong files
-- Windows: Changed Bash commands to ask before they write, move or delete shortcuts (`.lnk`) and system files
-- Self-hosted runner: Added `--health-host 127.0.0.1`, a `/readyz` page on the orchestrator, and metrics for refused model requests and for how sessions are released
-- Self-hosted runner: Added startup warnings for hooks that can't run and host config that can't be read
-- Self-hosted runner: Fixed sessions failing to start when Anthropic's API asked the runner to wait, when their tool lists were very long, and after some failed or leftover git fetches
-- Self-hosted runner: Fixed all sessions ending when the runner ran out of open files, and sessions left running after the runner had an internal error
-- Self-hosted runner: Fixed sessions' worktrees being deleted when the server or a proxy refused the session, and sessions picking up another conversation
-- Self-hosted runner: Fixed the runner not exiting while a program that a post-session hook started still runs, and ignoring time limits and shutdowns when a hook prints without end
-- Self-hosted runner: Changed the git commands that start a session; a `git` wrapper must allow new ones, such as `symbolic-ref`, `for-each-ref`, `version` and fetches into `refs/worktree/`
-- Self-hosted runner: Changed how sessions with very long tool lists start: a wrapper script must pass on `--session-args-file`, `--sdk-url` and `CLAUDE_CONFIG_DIR`, and start this version or newer
-- [VSCode] Fixed text in the message box being lost when a session reopens after a window reload, or when the Claude tab moves to another window
-- [VSCode] Fixed chats and session history going missing when the open folder is the top of a Windows network share
-- [VSCode] Fixed chats not starting on Amazon Bedrock when the AWS sign-in takes longer than a minute; its link and code now show while you wait
-- [VSCode] Fixed pasted text over 50,000 characters being refused: up to about 150 KB is now attached
-- [VSCode] Fixed "Something went wrong" errors when another extension or a page translator changes the chat's text
-- [VSCode] Fixed new sessions starting at Extra high effort after you moved the effort slider up to Max
-- [VSCode] Fixed `@terminal` mentions sending another terminal's output, or none
-- [VSCode] Fixed links that open Claude Code cutting off or garbling their prompt
-- [VSCode] Fixed Claude in the terminal not knowing which file is open until you click in it
-- [VSCode] Fixed Claude continuing to run after you archive an idle chat from Session history
-- [VSCode] Improved the speed of long chats, and of session history with many sessions
-- [VSCode] Changed permission prompts and questions to leave the keyboard in the message box, so you can keep typing when one appears
-- [VSCode] Changed chats to start only in folders that you trust, including your home folder
-- [Claude Code on the web] Added automatic resuming of subagents after a cloud session restarts; you can still answer their permission prompts
-- [Claude Code on the web] Fixed recurring scheduled tasks sometimes being skipped when their session couldn't start, and showing as finished while subagents were still working
-- [Claude Code on the web] Fixed the working indicator and Stop button disappearing after you set a goal with `/goal`
-- [Claude Code on the web] Improved the error when a session can't start in a self-hosted environment: it can now say that the repository couldn't be prepared or the branch or tag couldn't be found
-- [Remote Control] Added "Compare against" to a session's Changes pane at claude.ai/code, to compare its pushed commits with another GitHub branch
-- [Remote Control] Improved choosing where a new session starts at claude.ai/code: you now pick a computer first, then one of its folders
-- [Claude Tag] Added a read-only level for github.com repositories in admin settings, so Claude can read a repository from Slack but can't push or comment
-- [Code Review] Fixed placeholder names in angle brackets, such as an ID in a URL path, sometimes missing from review comments on GitHub
+- Bug fixes and reliability improvements
 
-## 2.1.340
+## 2.1.350
 
-- Added `lockedEffortLevel` to managed settings, so admins can lock the effort level for their organization
-- Added Google sign-in in `/login` for organizations that use Vertex AI and are managed in Anthropic's Enterprise Admin Console; it's used instead of your own gcloud credentials
-- Added warnings when a plugin that your organization set up can't be installed, and when `claude -p` can't save its transcript
-- Gateway: Added `managed.require_loaded_settings`, which refuses requests from people whose Claude Code hasn't loaded your organization's settings
-- Gateway: Added sign-ins, and each request's IP address and user agent, to the audit events
-- Gateway: Added startup warnings for four settings that Claude Desktop stops accepting on December 17, 2026, such as `chatTabEnabled`
-- Fixed Claude Code crashing in Intel (x64) Linux containers on Macs with Apple silicon
-- Fixed messages sometimes missing from a resumed conversation after Claude Code was killed in the middle of a response
-- Fixed Claude Code hanging when git doesn't respond, such as when you quit, resume a session or use a worktree
-- Fixed pasted text being lost when you paste twice in quick succession, and some garbled non-English characters
-- Fixed a message you type at startup being taken as your answer to the question about Remote Control
-- Fixed computer use not being available after you sign in until you restart Claude Code
-- Fixed Code Mode sometimes closing questions and permission prompts before you could answer, and holding back your messages while a background agent was busy
-- Fixed Code Mode stopping when it took over 20 seconds to read or edit a file; it now waits up to 5 minutes
-- Fixed long waits with nothing on screen after an API error when telemetry is turned off
-- Fixed auto mode refusing many actions that one of your hooks had changed
-- Fixed MCP tools staying unavailable after a slow reply from a remote server, calls hanging after a bad reply, and results with many images being cut short
-- Fixed HTTP hooks at `localhost` being refused on some computers, and SessionStart hooks' output not reaching Claude after you edit an earlier message in the desktop app
-- Fixed artifacts that couldn't be published after `/clear`, a rewind or a fork, couldn't be opened after switching accounts, or were wrongly reported as missing
-- Fixed `pkill` and `kill` commands that Claude runs sometimes crashing the desktop app or ending their own session
-- Fixed Claude being told, in side chats and forks in the desktop app, that running background commands had stopped
-- Fixed `/goal clear` doing nothing in the desktop app while Claude is working
-- Fixed a `grep` or `diff` that was killed being reported as "No matches found" or "Files differ"
-- Fixed pressing Esc in a cloud session sometimes stopping background agents too
-- Fixed messages to a running subagent being refused in organizations that turn on the security-guidance plugin
-- Fixed some plugins being turned off by an update (regression in 2.1.339)
-- Fixed `claude respawn --all` repeating shell commands that had already run, and leaving finished background sessions on the old version after an update
-- Fixed Ctrl+C and Ctrl+D doing nothing at some prompts, such as the ones about Chrome and Remote Control
-- Fixed a mistyped `maxEffortLevel` or `forceLoginMethod` in managed settings being ignored without a warning
-- Fixed `/logout` not being available on Bedrock, Vertex and Foundry in organizations managed in Anthropic's Enterprise Admin Console
-- Fixed Claude Code crashing when `~/.claude.json` contains an invalid value
-- Fixed Claude Code not starting when `NODE_OPTIONS` has `--inspect` in it
-- Fixed workflows sometimes stopping with a "bad file descriptor" error
-- Fixed a freeze when a long file or notebook cell is shown in a very narrow window
-- Fixed descriptions of running commands not showing in Hindi, Thai and some other languages
-- Remote Control: Fixed messages being lost when Claude Code closed or restarted before Claude had read them
-- Windows: Fixed tools of local Python MCP servers hanging when they start another program, such as Git
-- Windows: Fixed commands that hang or keep running after you stop them, on an unreachable network drive or over SSH
-- Improved the speed of diffs for small edits in very large files
-- Improved cloud scheduled tasks: if nobody answers when Claude asks to open a web page, it now searches for the page instead
-- Windows: Improved memory use, by about a quarter for each session, and how quickly hooks start on Bedrock, Vertex and Foundry
-- Changed accept edits mode to ask before every `mv`; headless, background and scheduled runs in that mode now need an allow rule such as `Bash(mv *)`
-- Changed auto mode to block browser and simulator actions from MCP servers, such as Playwright clicks, when its safety check flags them, even if a rule allows them
-- Changed computer use on macOS 15 or later to work in the background, so you can keep using your Mac; to go back, change "How Claude uses the apps you allow" in `/config`
-- Changed Claude Code to usually stop when a Team or Enterprise login expires, instead of continuing on a saved Console sign-in
-- Changed Remote Control to stop when the computer signs in to a different account, and in the desktop app to start without earlier messages that belong to another account
-- Changed plugins from third-party marketplaces: most edits to a plugin's marketplace listing now reach you only with a new version or a reinstall
-- Changed plugin downloads to fail when git can't apply an address rewrite (`insteadOf`) from your git template
-- Changed skills, commands, and agents from a project or plugin to not load if the frontmatter at the top of their file is over 64 KB; `/status` names the file
-- Changed Esc to also cancel a workflow that you asked to resume while Claude was working
-- Changed the "You should know" plugin to ask why you dismissed a note only about one time in five
-- Windows: Changed how Bash commands treat backslashes, to match Git Bash; check skills and instructions for commands with two backslashes in a row
-- Self-hosted runner: Changed (breaking) sessions to use the cloud provider and sign-in command in `managed-settings.json`, on your cloud bill; before you update, delete any there that you don't want
-- Self-hosted runner: Changed the orchestrator to delete the files it wrote to `--debug-dir` when it exits
-- [VSCode] Fixed typed text being lost and clicks being ignored in the chat panel, and keyboard shortcuts acting on the open file after you answer a prompt
-- [VSCode] Fixed the session list showing deleted sessions, and sometimes failing to load Web sessions
-- [VSCode] Fixed suggested tasks starting in your default mode instead of the one their session uses
-- [VSCode] Improved memory use, mostly in long sessions, and fixed a short freeze when a very long session opens
-- [VSCode] Improved how quickly Claude Code first starts after you install the extension, on macOS 14 or later
-- [VSCode] Improved the start screen in the new look: recent sessions now show which one needs your input
-- [Claude Code on the web] Added live output for more commands in some cloud sessions, so you can follow them while they run
-- [Claude Code on the web] Fixed Claude sometimes starting again just after you press Stop in a cloud session
-- [Claude Code on the web] Fixed scheduled tasks for draft pull requests often not running, and one-time tasks missing from the Scheduled tasks page while they run
-- [Claude Code on the web] Fixed the full output of long commands, and files in sessions without a repository, often not opening
-- [Claude Code on the web] Fixed `/output-style` being refused in cloud and Remote Control sessions
-- [Claude Code on the web] Improved files you have open: they now usually update while Claude edits them, not only when it finishes
-- [Claude Code on the web] Improved cloud sessions to accept more images in one message
-- [Claude Code on the web] Improved scheduled tasks that can't run because GitHub isn't connected: their page now usually says so
-- [Claude Code on the web] Changed archiving an idle cloud session to usually skip the confirmation when background tasks are running; archiving can stop them
-- [Remote Control] Fixed sessions seeming stuck while they wait for an answer that you can only give on your computer; they now say so (requires Claude Code v2.1.326 or later)
-- [Remote Control] Fixed Open in Terminal and `/teleport` sometimes giving you a command that opens an empty session
-- [Remote Control] Fixed claude.ai/code showing a cost of $0.00 for terminal sessions, and hiding unchanged lines with no way to show them
-- [Claude Tag] Added a record in the Compliance API, on Enterprise plans and with Slack IDs, when Claude is first added to or used in a Slack channel
-- [Claude Tag] Fixed an environment's setup script running again for most new Slack threads, so Claude can often start sooner
-- [Claude Tag] Fixed Claude sometimes being unable to use a channel's GitHub repositories when the environment has limited network access
+- Bug fixes and reliability improvements
 
-## 2.1.339
+## 2.1.349
 
-- Added Haiku 5.5 to `/model` on Bedrock, Vertex and Foundry
-- Added a prompt in the terminal before a conversation continues on a different account or organization than it started on, with options to exit, change login or continue in a copy
-- Added a "don't ask again" choice to the "This session belongs to another account" dialog, and `CLAUDE_CODE_DISABLE_ACCOUNT_DIALOG=1` to turn the dialog off (anthropics/claude-code#113656)
-- Added Remote Control, `/background` and `/fork` to Code Mode
-- Added View live output to running commands in Remote Control sessions
-- Added a warning that auto mode's built-in safety check is ending, in sessions that connect to Anthropic directly or through a gateway and don't get the server-side check that replaces it
-- Added a warning about what will change for hooks that edit tool input after auto mode's built-in safety check ends, for sessions that connect to Anthropic directly or through a gateway
-- Mods: Added messages, tools and a `from` option to `$.model.complete` and `$.model.stream`; `from` continues a conversation from its cached prefix
-- Self-hosted runner: Added a startup warning when the host config can't be copied; fix the cause before you next update
-- Fixed worktrees being removed although work had just been saved in them, a workflow was running in them, or the session was launched in them
-- Fixed Edit rewriting every line ending in files that mix CRLF and LF
-- Fixed a partly shown reply disappearing when the connection drops and Claude can't finish it
-- Fixed the first message after a pause, or after resuming a session, occasionally being sent twice and counted twice toward usage
-- Fixed `/btw` after a break making your next message pay for the whole conversation again; it now follows `promptCacheTtl`, not `subagentPromptCacheTtl`
-- Fixed recurring scheduled tasks skipping a run after a resume or restart, and firing extra times on `*/11` and `*/55` minute schedules
-- Fixed conversations not being saved on encrypted Linux home folders when the project path is long
-- Fixed text that you paste, dictate or type in Japanese, Chinese or Korean at a permission prompt being lost: it now goes to your message
-- Fixed Ctrl+C and Ctrl+D doing nothing at permission prompts, in MCP server forms and in `claude setup-token`: pressed twice, they now cancel or exit
-- Fixed more menus, lists and forms ignoring keys and clicks just after they open, and background sessions on Windows doing the same
-- Fixed a mult
+- Added subscribing to events from MCP servers (opt-in beta on Pro, Max and Ultra). See https://code.claude.com/docs/en/mcp, and share feedback at https://github.com/anthropics/claude-code/issues
+- Added Claude Platform, a built-in plugin that searches the Claude API docs as you build, on Pro, Max and Ultra in interactive terminal sessions; turn it off in `/plugin`
+- Added a sign-in prompt when an MCP server or a claude.ai connector asks for authentication during a tool call
+- Added `CLAUDE_CODE_WEB_SEARCH_MODEL` to choose the model that runs web searches and summarizes the results
+- Fixed Bash commands over 10,000 characters being blocked or asked about because a quoted heredoc, such as a commit message, mentions a command in your `deny` or `ask` rules (regression in 2.1.347)
+- Fixed messages failing on Amazon Bedrock and Google Cloud's Agent Platform when no Opus model was available and `deniedModels` blocked Sonnet (regression in 2.1.348)
+- Fixed `$PWD` in double-quoted shell aliases expanding to `/` with the sandbox on (macOS and Linux). It's now an empty folder; for the current folder, use single quotes (regression in 2.1.348)
+- Fixed auto mode and plan mode asking about ordinary shell commands when `permissions.blockReadsOutsideWorkingDirectories` is on. Auto mode's classifier now decides; `Read` still refuses outside files
+- Fixed a resumed session sometimes running a command or edit again after Claude Code was killed or crashed in the middle of a reply: Claude is now told that it may have run already
+- Fixed Claude Code turning written unicode escapes such as `\u00e9` into characters in files, edits and commands
+- Fixed Claude replacing a long conversation with a summary on your return after you had turned idle compaction off (anthropics/claude-code#108089)
+- Fixed Claude overwriting an edit that you had saved in a small file when you @-mentioned other lines of that file, in a resumed session or after a formatter hook ran
+- Fixed sessions forked in VS Code or with the Agent SDK's `forkSession()` losing earlier messages after a very long message
+- Fixed lines missing on screen outside fullscreen when a reply was retried after an API error, or arrived while `Ctrl+O` or a tall panel such as `/status` was open
+- Fixed text typed while the rewind menu is open getting lost or moving the menu's selection: it now closes the menu and goes into the prompt
+- Fixed several lines pasted into an answer to Claude's question showing as one line with `�` between them
+- Fixed the IDE's open file or selected lines disappearing from the prompt when MCP servers reloaded in the background
+- Fixed Claude sometimes applying a queued request to a file that you opened in the IDE after sending the request
+- Fixed Claude sometimes ignoring a request typed right after a pasted email that ends in a quoted line, in the desktop app and VS Code (regression in 2.1.347)
+- Fixed Ctrl+C at an idle prompt stopping background agents for good: Claude can now resume them when you ask, also after `claude --resume`
+- Fixed subagents losing a very large starting prompt to auto-compaction, and a `/login` to another account resetting a 400K auto-compact window to 1M
+- Fixed subagents being unable to stop the background agents they started
+- Fixed subagents mixing up facts between web pages that they fetched at the same time
+- Fixed cloud session restarts leaving background agents stopped if you had written to Claude since they started, and making nested agents and forked skills start over
+- Fixed a skill with `context: fork` sometimes returning "Skill execution completed" or "Command completed" instead of its last text in `-p`, SDK, VS Code, desktop app and cloud sessions
+- Fixed skills and agents not loading from trusted folders listed in `permissions.additionalDirectories` in `.claude/settings.local.json`
+- Fixed `--fork-session` copies working on the original session's `/goal` while the original is still open; the goal now stays with the original, and you can set one in the copy
+- Fixed an MCP server losing all its tools when one tool is malformed, on Bedrock, Vertex and Foundry, with API keys, and with servers on the newest MCP protocol
+- Fixed MCP sign-in not asking for the scope that the server names, which could give a token that the server then refused
+- Fixed a plugin's `.mcpb` or `.dxt` MCP server failing to start when its manifest leaves out `args`
+- Fixed `claude plugin test` losing the end of a long report, which could hide the totals or show passing tests as failed (anthropics/claude-code#103055, anthropics/claude-code#109252)
+- Fixed `claude plugin validate` not warning about marketplace entries whose `hooks` is a file path or array, which never load
+- Fixed sandboxed Monitor tool commands always asking for permission when `sandbox.autoAllowBashIfSandboxed` is on. They now follow Bash's permission rules, and can still ask in a few cases
+- Fixed `-p` and SDK sessions losing a tool call when a `PreToolUse` hook deferred several in one response; the first stays deferred, and Claude is told to retry the others
+- Fixed `claude -p --resume` running a tool call that a hook had deferred but giving Claude an error instead of its result, when the same reply had made other tool calls
+- Fixed `/web-setup` uploading an expiring GitHub CLI token that cloud sessions can't renew. It now opens the web page for connecting GitHub instead
+- Fixed a scheduled task's cloud run being shown as failed after you cancelled it
+- Fixed Team and Enterprise members with a payment past due, an ended plan or no Claude Code seat being told that their organization had disabled Claude Code
+- Fixed `/code-review` saying nothing about a mistyped flag such as `--fixx`; it now names the flag and lists the valid ones
+- Fixed background sessions and agent view suggesting a restart that doesn't apply an update; they now name the `claude respawn` command that does
+- Fixed OpenTelemetry `api_request` events missing for stopped and retried replies, billed auto mode checks, background requests and startup checks; `request_status` marks a reply that ended early
+- Fixed `cost_usd` on an OpenTelemetry `api_request` event including earlier tries; each try now has its own event, so add up every event for a total
+- Fixed OpenTelemetry metrics leaving out background requests and replies cut off at a Claude apps gateway, and `llm_request` spans leaving out the tokens of retried, failed and stopped replies
+- Fixed some Claude Desktop sessions sending telemetry without the `OTEL_RESOURCE_ATTRIBUTES` from managed settings
+- macOS: Fixed a repeated permission dialog about `rm` on managed Macs that block programs in the home folder (regression in 2.1.347)
+- macOS: Fixed a MacBook with its lid closed sending the same long request again at each short wake, which used up usage overnight and then failed the turn
+- Linux: Fixed dev servers and other programs stopping with "No space left on device" because Claude Code had used up the system's file watches
+- Linux: Fixed `pgrep -f X` loops never ending, and `kill $(pgrep -f X)` ending Claude Code, in `claude -p "Run X"`, on systems whose `pgrep` has `--ignore-ancestors`
+- Remote Control: Fixed slash commands sent from the web or mobile app while Claude is working being read as plain text instead of running when the turn ends
+- Improved auto mode, when connected to Anthropic directly, to also ask you about a command it blocked in a subagent, once the subagent has finished
+- Improved cloud, `-p` and Agent SDK sessions: when a background command reaches its two-hour limit, Claude can now keep waiting for a long job, or resume it
+- Improved background commands that are stopped because memory runs low: Claude can now restart one to keep waiting for something or to resume a job
+- Windows: Improved how fast Claude Code starts after the computer restarts (x64)
+- Changed the sandbox's network prompt: a command to a site you haven't allowed now fails at once; a card asks after the turn. `Ctrl+X O` allows it this session, `Ctrl+X Y` always, and Claude retries
+- Changed the default limit on subagents running at once in a session from 20 to 64, or 32 with 4 GB of memory or less; set `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS` to choose another
+- Changed commands with a long `sleep` to run instead of being blocked, now on every provider; they move to the background at their timeout, or when you send a message
+- Changed `PostToolUse` hooks to get little or no output from a command with `sleep` that moves to the background; `CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1` avoids this but turns off all background tasks
+- Changed interactive sessions to stop loading uninstalled plugins from a project's `enabledPlugins` when its `extraKnownMarketplaces` are set up. Install them, or run `/reload-plugins`
+- Changed startup to stop downloading a plugin from your own `enabledPlugins` when only the project declares its marketplace or the project sets custom environment variables; run `claude plugin install`
+- Changed sandboxed sessions on macOS and Linux to run shell startup files in an empty folder: project-only aliases and functions don't load, nor variables in Claude Desktop (set `env` in settings)
+- Changed sandboxed sessions to ask before a Bash command that sets a variable runs outside the sandbox, or refuse it in `claude -p`, if your shell reads a startup file like `.zshenv` for every command
+- Changed sandbox paths that end in a space on macOS, Linux and WSL: `allowRead` and `allowWrite` open only that exact name, so remove stray spaces from them
+- Changed prompt suggestions in cloud sessions, the desktop app and VS Code to appear less often after 8 turns in a row started by background tasks, saving usage until you're back
+- Changed `/design-sync` to publish only to Design System artifacts, now that standalone Claude Design has closed
+- Changed Claude's `git status`, `diff` and `log` to ask first, except in auto mode, where you trust only a folder inside the repository; trust its top folder, or use `--add-dir ~` if it's your home
+- Windows: Changed auto mode to assume you have uncommitted work when `git` comes from Cygwin or MSYS2. To let it check, put Git for Windows first on `PATH`
+- Removed `/design-login`, `/design consent` and `/design revoke`, now that standalone Claude Design has closed
+- Self-hosted runner: Changed (breaking) sessions without workspace trust to ignore a repository's agent named like a built-in one, such as `Explore`, along with its tool and turn limits; rename it
+- Self-hosted runner: Changed `--release-idle-session-min` to also release a session that waits at a nested subagent's permission prompt; save uncommitted changes in a `post-session` hook
+- [VSCode] Added a `full` option to the `claudeCode.transcriptWidth` setting, which lets the chat fill the panel in the new look
+- [VSCode] Added a one-time notice when `~/.claude/CLAUDE.md` no longer loads because `CLAUDE_CONFIG_DIR` is set
+- [VSCode] Fixed text pasted after a click in the chat being lost behind a permission prompt, where pressing Enter then approved the request
+- [VSCode] Fixed a side bar chat without Remote Control coming back blank, and its task stopping, when the window reloaded or extensions restarted over 10 minutes into a task that Claude was working on
+- [VSCode] Fixed a session not being reopened, and losing its draft, after its tab or side bar was hidden while it loaded
+- [VSCode] Fixed a subagent's work being lost when you answer No to its permission request
+- [VSCode] Fixed the sign-in page coming back at every message after an Anthropic Console sign-in with several chats open in the side bar
+- [VSCode] Fixed the sign-in screen sometimes opening no browser after your sign-in was revoked, when your company requires a specific organization
+- [VSCode] Fixed claude.ai connectors missing from the session you sign in from
+- [VSCode] Fixed the MCP serv
